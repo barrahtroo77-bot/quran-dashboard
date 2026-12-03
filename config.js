@@ -20,11 +20,11 @@ window.APP_CONFIG = {
   // انسخها من: Firebase Console ← Project settings ← Your apps ← SDK setup and configuration (Config)
   // اتركها فارغة لتشغيل اللوحة في "الوضع التجريبي" المحلي.
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyD6t0alSCR7l8WQlgPf33zMr2-PfT6JynE",
+    authDomain: "quran-halaqa-7787.firebaseapp.com",
+    projectId: "quran-halaqa-7787",
+    storageBucket: "quran-halaqa-7787.firebasestorage.app",
+    messagingSenderId: "176524791515",
+    appId: "1:176524791515:web:25e232bced4a012ddd46fe"
   }
 };
