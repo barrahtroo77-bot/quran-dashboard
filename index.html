@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة متابعة قراءة القرآن الكريم</title>
+<meta name="theme-color" content="#0e4f3c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{
+  --bg:#f5f1e8; --paper:#fffdf8; --ink:#1d2a24; --muted:#6a776f; --line:#e6dfcf;
+  --green:#0e4f3c; --green2:#16795a; --green-soft:#e3f1ea;
+  --gold:#b58a2f; --gold-soft:#f7eed9;
+  --red:#b4412f; --red-soft:#fbe9e5;
+  --amber:#a66a00; --amber-soft:#fff3d6;
+  --blue:#2a5d8f; --blue-soft:#e6eef7;
+  --r:16px; --shadow:0 1px 2px rgba(29,42,36,.06),0 6px 20px rgba(29,42,36,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 1px 1px,rgba(14,79,60,.06) 1px,transparent 0);background-size:22px 22px}
+button,input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+/* ---------- Header ---------- */
+.hero{background:linear-gradient(160deg,#0b3f30 0%,#0e4f3c 55%,#13654c 100%);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.06'%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3C/g%3E%3C/svg%3E");pointer-events:none}
+.hero .wrap{position:relative;z-index:1;padding-top:18px;padding-bottom:22px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:52px;height:52px;flex:none;border-radius:14px;background:rgba(255,255,255,.1);display:grid;place-items:center;border:1px solid rgba(255,255,255,.18)}
+.brand small{display:block;opacity:.8;font-size:.82rem}
+.brand h1{margin:0;font-family:Amiri,serif;font-size:1.55rem;line-height:1.25;font-weight:700}
+.subtitle{margin:10px 0 0;opacity:.85;font-size:.92rem}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:99px}
+.live i{width:8px;height:8px;border-radius:50%;background:#5fe0a5;box-shadow:0 0 0 0 rgba(95,224,165,.7);animation:pulse 2s infinite}
+.live.off i{background:#f0b44c;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(95,224,165,.6)}70%{box-shadow:0 0 0 8px rgba(95,224,165,0)}100%{box-shadow:0 0 0 0 rgba(95,224,165,0)}}
+.user-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);padding:4px 6px 4px 12px;border-radius:99px;font-size:.85rem}
+.user-chip .role{background:var(--gold);color:#fff;border-radius:99px;padding:1px 9px;font-size:.74rem}
+
+/* ---------- Buttons ---------- */
+.btn{border:1px solid transparent;border-radius:12px;padding:9px 16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,background .15s,opacity .15s;white-space:nowrap;font-size:.92rem}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn.primary{background:var(--green);color:#fff}
+.btn.primary:hover{background:var(--green2)}
+.btn.gold{background:var(--gold);color:#fff}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{background:#fff}
+.btn.light{background:#fff;color:var(--green)}
+.btn.outline-light{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.btn.outline-light:hover{background:rgba(255,255,255,.1)}
+.btn.approve{background:var(--green);color:#fff;flex:1}
+.btn.reject{background:var(--red-soft);color:var(--red);border-color:#f1c9c0;flex:1}
+.btn.sm{padding:6px 12px;font-size:.84rem;border-radius:10px}
+.linkbtn{background:none;border:0;color:var(--red);text-decoration:underline;cursor:pointer;padding:0;font-size:.86rem}
+
+/* ---------- Layout ---------- */
+main.wrap{padding-top:18px;padding-bottom:40px}
+.banner{border-radius:12px;padding:10px 14px;font-size:.88rem;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner.demo{background:var(--amber-soft);color:#6b4600;border:1px solid #f0dcaa}
+.banner.err{background:var(--red-soft);color:var(--red);border:1px solid #f1c9c0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.panel-head h2{margin:0;font-size:1.1rem;display:flex;align-items:center;gap:8px}
+.panel-head h2::before{content:"";width:6px;height:20px;border-radius:3px;background:var(--gold)}
+.muted{color:var(--muted)}
+
+/* ---------- Stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat .k{font-size:.86rem;color:var(--muted);display:flex;align-items:center;gap:8px}
+.stat .v{font-size:2.1rem;font-weight:700;line-height:1.1;margin-top:8px;font-variant-numeric:tabular-nums}
+.stat .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center}
+.stat.s1 .ic{background:var(--blue-soft);color:var(--blue)}
+.stat.s2 .ic{background:var(--green-soft);color:var(--green)}
+.stat.s3 .ic{background:var(--amber-soft);color:var(--amber)}
+.stat.s3.has .v{color:var(--amber)}
+.stat .v.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.15)}}
+
+/* ---------- Landing ---------- */
+.landing{text-align:center;padding:36px 18px}
+.landing h2{font-family:Amiri,serif;font-size:1.6rem;margin:6px 0 4px}
+.landing p{margin:0 auto 18px;max-width:460px}
+.landing .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.setup-box{margin-top:22px;border:1px dashed var(--gold);background:var(--gold-soft);border-radius:14px;padding:14px;text-align:right}
+
+/* ---------- Student panel ---------- */
+.pos-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pos{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.pos .lbl{font-size:.8rem;color:var(--muted);display:block}
+.pos b{display:block;font-size:1.2rem;margin-top:4px;font-family:Amiri,serif}
+.pos small{color:var(--muted)}
+.pos.req{border-color:#f0dcaa;background:var(--amber-soft)}
+.pos.empty b{color:var(--muted);font-family:inherit;font-size:1rem;font-weight:500}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.badge.pending{background:var(--amber-soft);color:var(--amber);border:1px solid #f0dcaa}
+.badge.pending::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.badge.approved{background:var(--green-soft);color:var(--green)}
+.badge.rejected{background:var(--red-soft);color:var(--red)}
+.badge.cancelled{background:#eee;color:#666}
+.decision{margin-top:12px;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.decision.approved{background:var(--green-soft)}
+.decision.rejected{background:var(--red-soft)}
+.decision .note{margin-top:4px;font-size:.9rem}
+.history{margin-top:14px}
+.history summary{cursor:pointer;color:var(--muted);font-size:.88rem}
+.history ul{list-style:none;margin:8px 0 0;padding:0}
+.history li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.88rem;flex-wrap:wrap}
+
+/* ---------- Teacher ---------- */
+.tabs{display:flex;gap:6px;background:#efe9db;padding:4px;border-radius:12px;margin-bottom:14px;width:max-content;max-width:100%}
+.tab{border:0;background:transparent;padding:7px 14px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.tab.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.count{background:var(--amber);color:#fff;border-radius:99px;font-size:.72rem;min-width:20px;padding:0 6px;line-height:20px;text-align:center}
+.count.zero{background:#cfc8b8}
+.req-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.req{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;animation:slideIn .35s ease}
+.req.new{box-shadow:0 0 0 3px rgba(181,138,47,.35)}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.req header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.req header b{font-size:1.02rem}
+.req time{font-size:.78rem;color:var(--muted)}
+.move{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;background:#faf7f0;border-radius:12px;padding:10px}
+.move .lbl{display:block;font-size:.74rem;color:var(--muted)}
+.move .val{font-weight:600}
+.move .val.to{color:var(--green)}
+.move svg{color:var(--gold)}
+.req textarea{width:100%;margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical;min-height:42px;background:#fff}
+.req .actions{display:flex;gap:8px}
+.empty-state{text-align:center;color:var(--muted);padding:26px 10px}
+.empty-state .big{font-size:2rem}
+.acc-form{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end}
+.acc-form .full{grid-column:1/-1}
+.acc-form .start{grid-column:span 2}
+.acc-list{margin-top:16px}
+.role-b{font-size:.74rem;padding:2px 9px;border-radius:99px;font-weight:600}
+.role-b.teacher{background:var(--gold-soft);color:var(--gold)}
+.role-b.student{background:var(--blue-soft);color:var(--blue)}
+.role-b.supervisor{background:#efe7f6;color:#6b3d8f}
+
+/* ---------- Forms ---------- */
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:var(--muted);font-weight:500}
+.inp{width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 11px;color:var(--ink);font-size:.95rem}
+.inp:focus{outline:2px solid rgba(22,121,90,.35);border-color:var(--green2)}
+.inp[dir=ltr]{text-align:left}
+.hint{font-size:.76rem;color:var(--muted)}
+.err-msg{color:var(--red);font-size:.86rem;min-height:1.2em}
+
+/* ---------- Table ---------- */
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools .inp{width:auto;min-width:0}
+.tools input.inp{width:200px}
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:.93rem}
+th,td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:#f3eee2;font-weight:600;font-size:.84rem;color:#4e5b54;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fcfaf4}
+td.num{color:var(--muted);width:42px;font-variant-numeric:tabular-nums}
+td .sname{font-weight:600}
+td .surah{font-family:Amiri,serif;font-size:1.08rem}
+td .sno{font-size:.74rem;color:var(--muted);margin-inline-start:4px}
+td .date small{display:block;color:var(--muted);font-size:.76rem}
+td .none{color:#a7ada9}
+tr.flash td{animation:flash 2.4s ease}
+@keyframes flash{0%,30%{background:#d9f2e5}100%{background:transparent}}
+tr.me td{background:#fbf6e8}
+.pend-dot{display:inline-block;margin-inline-start:6px;vertical-align:middle}
+
+/* ---------- Dialogs ---------- */
+dialog{border:0;border-radius:18px;padding:0;width:min(440px,calc(100vw - 24px));box-shadow:0 20px 60px rgba(0,0,0,.25);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(15,30,24,.5);backdrop-filter:blur(2px)}
+.dlg-h{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.dlg-h h3{margin:0;font-size:1.08rem}
+.dlg-x{background:none;border:0;font-size:1.4rem;line-height:1;cursor:pointer;color:var(--muted)}
+.dlg-b{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.dlg-f{padding:0 18px 18px;display:flex;gap:8px}
+.dlg-f .btn{flex:1}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.compare div{border-radius:12px;padding:10px;background:#faf7f0;font-size:.9rem}
+.compare div:last-child{background:var(--green-soft)}
+.compare span{display:block;font-size:.74rem;color:var(--muted)}
+
+/* ---------- Toasts ---------- */
+#toasts{position:fixed;inset-inline:0;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:100;pointer-events:none;padding:0 12px}
+.toast{background:#1d2a24;color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:.9rem;animation:tin .25s ease;max-width:440px;pointer-events:auto}
+.toast.ok{background:var(--green)}
+.toast.err{background:var(--red)}
+.toast.warn{background:var(--amber)}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px 0 30px}
+.loading{text-align:center;padding:50px 0;color:var(--muted)}
+.spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Mobile ---------- */
+@media (max-width:720px){
+  .brand h1{font-size:1.25rem}
+  .logo{width:44px;height:44px}
+  .stats{gap:8px}
+  .stat{padding:12px 10px}
+  .stat .k{font-size:.74rem;flex-direction:column;align-items:flex-start;gap:6px}
+  .stat .v{font-size:1.6rem;margin-top:4px}
+  .pos-grid{grid-template-columns:1fr}
+  .acc-form{grid-template-columns:1fr 1fr}
+  .acc-form .start{grid-column:1/-1}
+  .tools{width:100%}
+  .tools input.inp{flex:1;width:auto}
+  .req-list{grid-template-columns:1fr}
+  .panel{padding:14px}
+  /* table → cards */
+  .tbl-wrap{border:0;overflow:visible}
+  #studentsTbl thead{display:none}
+  #studentsTbl,#studentsTbl tbody{display:block;background:transparent}
+  #studentsTbl tr{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"n name name" "n surah ayah" "n date date";gap:2px 10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  #studentsTbl td{border:0;padding:0}
+  #studentsTbl td.num{grid-area:n;align-self:center}
+  #studentsTbl td.c-name{grid-area:name}
+  #studentsTbl td.c-surah{grid-area:surah}
+  #studentsTbl td.c-ayah{grid-area:ayah;align-self:center}
+  #studentsTbl td.c-ayah:not(:empty)::before{content:"الآية ";color:var(--muted);font-size:.78rem}
+  #studentsTbl td.c-date{grid-area:date;font-size:.82rem}
+  #studentsTbl td.c-date small{display:none}
+  #studentsTbl tr.empty-row{display:block}
+  #studentsTbl tr.flash td,#studentsTbl tr.me td{animation:none;background:transparent}
+  #studentsTbl tr.me{background:#fbf6e8;border-color:#ecdcb4}
+  #studentsTbl tr.flash{animation:flashCard 2.4s ease}
+  @keyframes flashCard{0%,30%{background:#d9f2e5;border-color:#9fd6bb}}
+  .top-actions{width:100%}
+  .top-actions .btn{margin-inline-start:auto}
+  .top-actions .btn ~ .btn{margin-inline-start:0}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 40 40" fill="none" stroke="#e9c97a" stroke-width="1.8"><rect x="9" y="9" width="22" height="22"/><rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="4.5" fill="#e9c97a" stroke="none"/></svg>
+        </div>
+        <div>
+          <small id="schoolName"></small>
+          <h1 id="appTitle"></h1>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="live" id="liveDot"><i></i><span>مباشر</span></span>
+        <span class="user-chip hidden" id="userChip"><span id="userName"></span><span class="role" id="userRole"></span></span>
+        <button class="btn light sm hidden" id="btnLogin">دخول</button>
+        <button class="btn gold sm hidden" id="btnTeacherLogin">دخول المعلّم</button>
+        <button class="btn outline-light sm hidden" id="btnLogout">خروج</button>
+      </div>
+    </div>
+    <p class="subtitle" id="appSubtitle"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="banners"></div>
+
+  <div id="boot" class="loading"><div class="spinner"></div>جارٍ التحميل…</div>
+
+  <!-- قبل الدخول -->
+  <section id="landing" class="panel landing hidden">
+    <svg width="54" height="54" viewBox="0 0 40 40" fill="none" stroke="#b58a2f" stroke-width="1.5"><rect x="9" y="9" width="22" height="22"/><rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)"/><path d="M14 22c2-1 4-1 6 0 2-1 4-1 6 0v-6c-2-1-4-1-6 0-2-1-4-1-6 0z" stroke="#0e4f3c"/></svg>
+    <h2>أهلًا بك</h2>
+    <p class="muted">اللوحة متاحة للطلاب والمشرفين والمعلّم بعد تسجيل الدخول. سجّل دخولك لعرض مواضع القراءة وإرسال طلب التحديث.</p>
+    <div class="row">
+      <button class="btn primary" data-login="member">دخول الطالب / المشرف</button>
+      <button class="btn gold" data-login="teacher">دخول المعلّم</button>
+    </div>
+    <p id="signupRow" class="hidden" style="margin:16px 0 0">طالب جديد؟ <button class="btn ghost sm" id="btnSignup">أنشئ حسابك واطلب الانضمام</button></p>
+    <div id="setupBox" class="setup-box hidden">
+      <b>الإعداد الأول</b>
+      <p class="muted" style="margin:4px 0 10px">لم يُنشأ حساب المالك بعد. أنشئه الآن: سيكون المعلّم الوحيد الذي يعتمد القراءة ويوافق على انضمام الطلاب، ولا يمكن إنشاء مالك آخر بعده.</p>
+      <button class="btn gold sm" id="btnSetup">إنشاء حساب المعلّم الأول</button>
+    </div>
+  </section>
+
+  <!-- حساب غير مفعّل -->
+  <section id="inactive" class="panel landing hidden">
+    <h2 id="inTitle">الحساب غير مفعّل</h2>
+    <p class="muted" id="inMsg">سُجّل دخولك، لكن حسابك غير مرتبط بأي صلاحية في اللوحة. تواصل مع المعلّم لإضافتك.</p>
+    <button class="btn ghost" data-action="logout">تسجيل الخروج</button>
+  </section>
+
+  <!-- اللوحة -->
+  <section id="dash" class="hidden">
+    <div class="stats">
+      <div class="stat s1"><div class="k"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2 .7 3.2 2.5 3.5 5.4"/></svg></span>إجمالي الطلاب</div><div class="v" id="stTotal">0</div></div>
+      <div class="stat s2"><div class="k"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12.5l5 5L20 6.5"/></svg></span>لديهم موضع معتمد</div><div class="v" id="stApproved">0</div></div>
+      <div class="stat s3" id="stPendingBox"><div class="k"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>بانتظار الموافقة</div><div class="v" id="stPending">0</div></div>
+    </div>
+
+    <!-- لوحة الطالب -->
+    <section id="studentPanel" class="panel hidden"></section>
+
+    <!-- بوابة المعلّم -->
+    <section id="teacherPanel" class="panel hidden">
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-tab="req">طلبات التحديث <span class="count zero" id="reqCount">0</span></button>
+        <button class="tab" data-tab="join">طلبات الانضمام <span class="count zero" id="joinCount">0</span></button>
+        <button class="tab" data-tab="acc">الحسابات</button>
+      </div>
+      <div id="tab-req">
+        <div id="reqList" class="req-list"></div>
+        <div id="reqEmpty" class="empty-state"><div class="big">✓</div>لا توجد طلبات بانتظار المراجعة.<br><small>تظهر الطلبات هنا فور إرسالها من الطلاب.</small></div>
+      </div>
+      <div id="tab-join" class="hidden">
+        <div id="joinList" class="req-list"></div>
+        <div id="joinEmpty" class="empty-state"><div class="big">✓</div>لا توجد طلبات انضمام جديدة.<br><small>عندما ينشئ طالب حسابه من صفحة الدخول يظهر طلبه هنا لتوافق عليه أو ترفضه.</small></div>
+      </div>
+      <div id="tab-acc" class="hidden">
+        <form id="accForm" class="acc-form" autocomplete="off">
+          <label class="f">الاسم الكامل<input class="inp" name="name" required maxlength="60" placeholder="مثال: عبدالله محمد"></label>
+          <label class="f">اسم المستخدم<input class="inp" name="username" dir="ltr" required pattern="[A-Za-z0-9._\-]{3,30}" placeholder="abdullah"></label>
+          <label class="f">كلمة المرور<input class="inp" name="password" dir="ltr" required minlength="6" placeholder="6 أحرف على الأقل"></label>
+          <label class="f">نوع الحساب
+            <select class="inp" name="role"><option value="student">طالب</option><option value="supervisor">مشرف (اطّلاع)</option></select>
+          </label>
+          <label class="f start" id="accStart">موضع البداية للطالب (اختياري)
+            <span style="display:flex;gap:8px"><select class="inp" name="surah"><option value="">— بدون —</option></select><input class="inp" name="ayah" type="number" inputmode="numeric" min="1" placeholder="الآية" style="max-width:100px"></span>
+          </label>
+          <div class="full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button class="btn primary" type="submit">إضافة الحساب</button>
+            <span class="err-msg" id="accErr"></span>
+          </div>
+        </form>
+        <div class="acc-list tbl-wrap"><table><thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>النوع</th><th></th></tr></thead><tbody id="accBody"></tbody></table></div>
+        <p class="hint" style="margin-top:8px">حذف الحساب يزيل صلاحيته وبياناته من اللوحة فورًا. اسم المستخدم المحذوف لا يُعاد استخدامه إلا بعد حذفه من Firebase ← Authentication.</p>
+      </div>
+    </section>
+
+    <!-- جدول الطلاب -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>مواضع القراءة المعتمدة</h2>
+        <div class="tools">
+          <input class="inp" id="q" type="search" placeholder="ابحث باسم الطالب…">
+          <select class="inp" id="sort">
+            <option value="name">الاسم (أ–ي)</option>
+            <option value="recent">الأحدث اعتمادًا</option>
+            <option value="surah">ترتيب السور</option>
+          </select>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table id="studentsTbl">
+          <thead><tr><th>#</th><th>الطالب</th><th>آخر سورة معتمدة</th><th>الآية</th><th>تاريخ آخر اعتماد</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer id="footer"></footer>
+
+<!-- تسجيل الدخول -->
+<dialog id="loginDlg">
+  <form method="dialog" id="loginForm">
+    <div class="dlg-h"><h3 id="loginTitle">تسجيل الدخول</h3><button class="dlg-x" type="button" data-close>&times;</button></div>
+    <div class="dlg-b">
+      <label class="f">اسم المستخدم<input class="inp" name="username" dir="ltr" autocomplete="username" required></label>
+      <label class="f">كلمة المرور<input class="inp" name="password" type="password" dir="ltr" autocomplete="current-password" required></label>
+      <div class="err-msg" id="loginErr"></div>
+      <div class="hint" id="demoHint"></div>
+    </div>
+    <div class="dlg-f"><button class="btn primary" type="submit" id="loginSubmit">دخول</button></div>
+  </form>
+</dialog>
+
+<!-- طلب تحديث القراءة -->
+<dialog id="reqDlg">
+  <form method="dialog" id="reqForm" novalidate>
+    <div class="dlg-h"><h3>طلب تحديث قراءتي</h3><button class="dlg-x" type="button" data-close>&times;</button></div>
+    <div class="dlg-b">
+      <label class="f">السورة<select class="inp" name="surah" required></select></label>
+      <label class="f">رقم الآية (اختياري)<input class="inp" name="ayah" type="number" inputmode="numeric" min="1" placeholder="اتركه فارغًا إن أنهيت السورة"><span class="hint" id="ayahHint"></span></label>
+      <div class="compare"><div><span>موضعك الحالي</span><b id="cmpCur"></b></div><div><span>الموضع المطلوب اعتماده</span><b id="cmpNew"></b></div></div>
+      <div class="err-msg" id="reqErr"></div>
+    </div>
+    <div class="dlg-f"><button class="btn primary" type="submit" id="reqSubmit">إرسال الطلب</button></div>
+  </form>
+</dialog>
+
+<!-- تسجيل طالب جديد -->
+<dialog id="signupDlg">
+  <form method="dialog" id="signupForm">
+    <div class="dlg-h"><h3>إنشاء حساب طالب</h3><button class="dlg-x" type="button" data-close>&times;</button></div>
+    <div class="dlg-b">
+      <label class="f">الاسم الكامل<input class="inp" name="name" required minlength="2" maxlength="60" placeholder="مثال: عبدالله محمد"></label>
+      <label class="f">اسم المستخدم (بالإنجليزية)<input class="inp" name="username" dir="ltr" autocomplete="username" required pattern="[A-Za-z0-9._\-]{3,30}" placeholder="abdullah"><span class="hint">حروف إنجليزية وأرقام، 3 أحرف على الأقل. ستدخل به لاحقًا.</span></label>
+      <label class="f">كلمة المرور<input class="inp" name="password" type="password" dir="ltr" autocomplete="new-password" required minlength="6"></label>
+      <label class="f">تأكيد كلمة المرور<input class="inp" name="password2" type="password" dir="ltr" autocomplete="new-password" required minlength="6"></label>
+      <p class="hint" style="margin:0">بعد الإرسال يصل طلبك إلى المعلّم، وتُفتح لك اللوحة تلقائيًا عند موافقته.</p>
+      <div class="err-msg" id="signupErr"></div>
+    </div>
+    <div class="dlg-f"><button class="btn primary" type="submit" id="signupSubmit">إنشاء الحساب وطلب الانضمام</button></div>
+  </form>
+</dialog>
+
+<!-- الإعداد الأول -->
+<dialog id="setupDlg">
+  <form method="dialog" id="setupForm">
+    <div class="dlg-h"><h3>إنشاء حساب المعلّم الأول</h3><button class="dlg-x" type="button" data-close>&times;</button></div>
+    <div class="dlg-b">
+      <label class="f">اسم المعلّم<input class="inp" name="name" required maxlength="60"></label>
+      <label class="f">اسم المستخدم (بالإنجليزية)<input class="inp" name="username" dir="ltr" required pattern="[A-Za-z0-9._\-]{3,30}" placeholder="teacher"></label>
+      <label class="f">كلمة المرور<input class="inp" name="password" type="password" dir="ltr" required minlength="6"></label>
+      <div class="err-msg" id="setupErr"></div>
+    </div>
+    <div class="dlg-f"><button class="btn gold" type="submit">إنشاء والدخول</button></div>
+  </form>
+</dialog>
+
+<!-- تأكيد -->
+<dialog id="confirmDlg">
+  <form method="dialog">
+    <div class="dlg-h"><h3>تأكيد</h3><button class="dlg-x" type="button" data-close>&times;</button></div>
+    <div class="dlg-b"><p id="confirmMsg" style="margin:0"></p></div>
+    <div class="dlg-f"><button class="btn reject" value="no">إلغاء</button><button class="btn primary" value="yes" id="confirmYes">تأكيد</button></div>
+  </form>
+</dialog>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script type="module">
+/* =====================================================================
+   البيانات الثابتة: سور القرآن الكريم وعدد آياتها
+   ===================================================================== */
+const SURAHS = ("الفاتحة:7|البقرة:286|آل عمران:200|النساء:176|المائدة:120|الأنعام:165|الأعراف:206|الأنفال:75|التوبة:129|يونس:109|هود:123|يوسف:111|الرعد:43|إبراهيم:52|الحجر:99|النحل:128|الإسراء:111|الكهف:110|مريم:98|طه:135|الأنبياء:112|الحج:78|المؤمنون:118|النور:64|الفرقان:77|الشعراء:227|النمل:93|القصص:88|العنكبوت:69|الروم:60|لقمان:34|السجدة:30|الأحزاب:73|سبأ:54|فاطر:45|يس:83|الصافات:182|ص:88|الزمر:75|غافر:85|فصلت:54|الشورى:53|الزخرف:89|الدخان:59|الجاثية:37|الأحقاف:35|محمد:38|الفتح:29|الحجرات:18|ق:45|الذاريات:60|الطور:49|النجم:62|القمر:55|الرحمن:78|الواقعة:96|الحديد:29|المجادلة:22|الحشر:24|الممتحنة:13|الصف:14|الجمعة:11|المنافقون:11|التغابن:18|الطلاق:12|التحريم:12|الملك:30|القلم:52|الحاقة:52|المعارج:44|نوح:28|الجن:28|المزمل:20|المدثر:56|القيامة:40|الإنسان:31|المرسلات:50|النبأ:40|النازعات:46|عبس:42|التكوير:29|الانفطار:19|المطففين:36|الانشقاق:25|البروج:22|الطارق:17|الأعلى:19|الغاشية:26|الفجر:30|البلد:20|الشمس:15|الليل:21|الضحى:11|الشرح:8|التين:8|العلق:19|القدر:5|البينة:8|الزلزلة:8|العاديات:11|القارعة:11|التكاثر:8|العصر:3|الهمزة:9|الفيل:5|قريش:4|الماعون:7|الكوثر:3|الكافرون:6|النصر:3|المسد:5|الإخلاص:4|الفلق:5|الناس:6")
+  .split("|").map((s, i) => { const [name, n] = s.split(":"); return { no: i + 1, name, ayat: +n }; });
+
+/* =====================================================================
+   الإعدادات
+   ===================================================================== */
+const CFG = Object.assign({
+  schoolName: "حلقات تحفيظ القرآن الكريم", title: "لوحة متابعة القراءة",
+  subtitle: "", calendar: "hijri", usernameDomain: "halaqa.local", firebase: {}
+}, window.APP_CONFIG || {});
+const FB_ON = !!(CFG.firebase && CFG.firebase.apiKey && CFG.firebase.projectId);
+const ROLE_AR = { student: "طالب", supervisor: "مشرف", teacher: "معلّم" };
+const USER_RE = /^[a-z0-9._-]{3,30}$/;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const toEmail = u => { u = String(u).trim().toLowerCase(); return u.includes("@") ? u : `${u}@${CFG.usernameDomain}`; };
+const posText = p => p && p.surahNo ? `${p.surah}${p.ayah ? ` — الآية ${p.ayah}` : ""}` : "لم يُعتمد بعد";
+const samePos = (a, b) => (!a && !b) || (a && b && a.surahNo === b.surahNo && (a.ayah ?? null) === (b.ayah ?? null));
+
+const fmtDate = new Intl.DateTimeFormat(CFG.calendar === "gregorian" ? "ar-u-nu-latn" : "ar-SA-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "long", year: "numeric" });
+const fmtAlt = new Intl.DateTimeFormat(CFG.calendar === "gregorian" ? "ar-SA-u-ca-islamic-umalqura-nu-latn" : "ar-u-nu-latn", { day: "numeric", month: "short", year: "numeric" });
+const fmtTime = new Intl.DateTimeFormat("ar-u-nu-latn", { hour: "numeric", minute: "2-digit" });
+const rtf = new Intl.RelativeTimeFormat("ar", { numeric: "auto" });
+function ago(d) {
+  if (!d) return "";
+  const s = (d - Date.now()) / 1000, a = Math.abs(s);
+  if (a < 45) return "الآن";
+  if (a < 3600) return rtf.format(Math.round(s / 60), "minute");
+  if (a < 86400) return rtf.format(Math.round(s / 3600), "hour");
+  return rtf.format(Math.round(s / 86400), "day");
+}
+
+/* =====================================================================
+   طبقة Firebase (Auth + Firestore بمزامنة لحظية)
+   ===================================================================== */
+async function makeFirebaseBackend(cfg) {
+  const V = "10.12.2", base = `https://www.gstatic.com/firebasejs/${V}/`;
+  const [{ initializeApp }, A, F] = await Promise.all([
+    import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")
+  ]);
+  const app = initializeApp(cfg);
+  const auth = A.getAuth(app);
+  const db = F.getFirestore(app);
+  let secAuth = null;
+  const getSecAuth = () => secAuth ||= A.initializeAuth(initializeApp(cfg, "secondary"), { persistence: A.inMemoryPersistence });
+
+  const ts = v => (v && v.toDate ? v.toDate() : v || null);
+  const raw = d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) });
+  const normStudent = s => ({ id: s.id, name: s.name, approved: s.approved || null, approvedAt: ts(s.approvedAt), pending: s.pending ? { ...s.pending, at: ts(s.pending.at) } : null });
+  const normReq = r => ({ ...r, createdAt: ts(r.createdAt), decidedAt: ts(r.decidedAt) });
+  const list = (q, norm, cb, err) => F.onSnapshot(q, s => cb(s.docs.map(d => norm(raw(d)))), err);
+  const plainPos = p => p ? { surahNo: p.surahNo, surah: p.surah, ayah: p.ayah ?? null } : null;
+
+  return {
+    mode: "firebase",
+    onAuth: cb => A.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid } : null)),
+    signIn: (u, p) => A.signInWithEmailAndPassword(auth, toEmail(u), p),
+    signOut: () => A.signOut(auth),
+    watchSetup: cb => F.onSnapshot(F.doc(db, "meta", "setup"), s => cb(s.exists()), () => cb(true)),
+    watchProfile: (uid, cb, err) => F.onSnapshot(F.doc(db, "users", uid), s => cb(s.exists() ? { id: s.id, ...s.data() } : null), err),
+    watchStudents: (cb, err) => list(F.collection(db, "students"), normStudent, cb, err),
+    watchMyRequests: (uid, cb, err) => list(F.query(F.collection(db, "requests"), F.where("studentId", "==", uid)), normReq, cb, err),
+    watchPending: (cb, err) => list(F.query(F.collection(db, "requests"), F.where("status", "==", "pending")), normReq, cb, err),
+    watchUsers: (cb, err) => list(F.collection(db, "users"), x => x, cb, err),
+    watchJoin: (uid, cb) => F.onSnapshot(F.doc(db, "joinRequests", uid), s => cb(s.exists() ? { id: s.id, ...s.data() } : null), () => cb(null)),
+    watchJoinRequests: (cb, err) => list(F.query(F.collection(db, "joinRequests"), F.where("status", "==", "pending")), r => ({ ...r, createdAt: ts(r.createdAt) }), cb, err),
+
+    async signUp({ name, username, password }) {
+      let cred;
+      try { cred = await A.createUserWithEmailAndPassword(auth, toEmail(username), password); }
+      catch (e) {
+        if (e.code !== "auth/email-already-in-use") throw e;
+        // الحساب موجود: إن كانت كلمة المرور صحيحة نكمل إرسال طلب الانضمام إن لم يُرسل بعد
+        try { cred = await A.signInWithEmailAndPassword(auth, toEmail(username), password); }
+        catch (x) { throw e; }
+      }
+      const uid = cred.user.uid;
+      const [u, j] = await Promise.all([F.getDoc(F.doc(db, "users", uid)), F.getDoc(F.doc(db, "joinRequests", uid))]);
+      if (u.exists() || j.exists()) return;
+      await F.setDoc(F.doc(db, "joinRequests", uid), { name, username, status: "pending", createdAt: F.serverTimestamp() });
+    },
+    async decideJoin(j, status) {
+      const b = F.writeBatch(db);
+      b.update(F.doc(db, "joinRequests", j.id), { status, decidedAt: F.serverTimestamp() });
+      if (status === "approved") {
+        b.set(F.doc(db, "users", j.id), { name: j.name, username: j.username, role: "student", createdAt: F.serverTimestamp() });
+        b.set(F.doc(db, "students", j.id), { name: j.name, approved: null, approvedAt: null, pending: null });
+      }
+      await b.commit();
+    },
+
+    async submitRequest(student, requested) {
+      const ref = F.doc(F.collection(db, "requests"));
+      const b = F.writeBatch(db);
+      b.set(ref, { studentId: student.id, studentName: student.name, current: plainPos(student.approved), requested, status: "pending", note: "", createdAt: F.serverTimestamp() });
+      b.update(F.doc(db, "students", student.id), { pending: { requestId: ref.id, ...requested, at: F.serverTimestamp() } });
+      await b.commit();
+    },
+    async cancelRequest(req) {
+      const b = F.writeBatch(db);
+      b.update(F.doc(db, "requests", req.id), { status: "cancelled", decidedAt: F.serverTimestamp() });
+      b.update(F.doc(db, "students", req.studentId), { pending: null });
+      await b.commit();
+    },
+    async decide(req, status, note, teacher) {
+      const b = F.writeBatch(db);
+      b.update(F.doc(db, "requests", req.id), { status, note: note || "", decidedAt: F.serverTimestamp(), decidedBy: teacher.id, decidedByName: teacher.name || "" });
+      const upd = { pending: null };
+      if (status === "approved") { upd.approved = plainPos(req.requested); upd.approvedAt = F.serverTimestamp(); }
+      b.update(F.doc(db, "students", req.studentId), upd);
+      await b.commit();
+    },
+    async createAccount({ name, username, password, role, initial }) {
+      const sa = getSecAuth();
+      const cred = await A.createUserWithEmailAndPassword(sa, toEmail(username), password);
+      const uid = cred.user.uid;
+      await A.signOut(sa);
+      const b = F.writeBatch(db);
+      b.set(F.doc(db, "users", uid), { name, username, role, createdAt: F.serverTimestamp() });
+      if (role === "student") b.set(F.doc(db, "students", uid), { name, approved: initial || null, approvedAt: initial ? F.serverTimestamp() : null, pending: null });
+      await b.commit();
+    },
+    async deleteAccount(uid) {
+      const reqs = await F.getDocs(F.query(F.collection(db, "requests"), F.where("studentId", "==", uid)));
+      const b = F.writeBatch(db);
+      reqs.docs.slice(0, 400).forEach(d => b.delete(d.ref));
+      b.delete(F.doc(db, "users", uid));
+      b.delete(F.doc(db, "students", uid));
+      b.delete(F.doc(db, "joinRequests", uid));
+      await b.commit();
+    },
+    async bootstrap({ name, username, password }) {
+      let cred;
+      try { cred = await A.createUserWithEmailAndPassword(auth, toEmail(username), password); }
+      catch (e) { if (e.code === "auth/email-already-in-use") cred = await A.signInWithEmailAndPassword(auth, toEmail(username), password); else throw e; }
+      const uid = cred.user.uid;
+      const b = F.writeBatch(db);
+      b.set(F.doc(db, "users", uid), { name, username, role: "teacher", createdAt: F.serverTimestamp() });
+      b.set(F.doc(db, "meta", "setup"), { done: true, by: uid, at: F.serverTimestamp() });
+      await b.commit();
+    }
+  };
+}
+
+/* =====================================================================
+   الوضع التجريبي المحلي (بدون Firebase) — يتزامن لحظيًا بين تبويبات المتصفح نفسه
+   ===================================================================== */
+function makeDemoBackend() {
+  const KEY = "qd-demo-v1", SKEY = "qd-demo-session";
+  const ch = "BroadcastChannel" in window ? new BroadcastChannel("qd-demo") : null;
+  const listeners = new Set();
+  let authCb = null, memSession = null;
+  const now = () => Date.now(), D = 86400000;
+  const rid = () => Math.random().toString(36).slice(2, 10);
+
+  function seed() {
+    const u = (id, name, username, role) => ({ id, name, username, role, password: "123456", createdAt: now() - 30 * D });
+    const db = { users: {}, students: {}, requests: {}, joins: {}, auth: {} };
+    db.auth.j1 = { id: "j1", username: "faisal", password: "123456" };
+    db.joins.j1 = { id: "j1", name: "فيصل علي", username: "faisal", status: "pending", createdAt: now() - 25 * 60000 };
+    [u("t1", "المعلّم أحمد", "teacher", "teacher"), u("v1", "المشرف خالد", "supervisor", "supervisor"),
+     u("s1", "عبدالله محمد", "abdullah", "student"), u("s2", "يوسف أحمد", "yousef", "student"),
+     u("s3", "عمر خالد", "omar", "student"), u("s4", "سعد فهد", "saad", "student"),
+     u("s5", "إبراهيم ناصر", "ibrahim", "student")].forEach(x => db.users[x.id] = x);
+    const st = (id, approved, daysAgo) => db.students[id] = { id, name: db.users[id].name, approved, approvedAt: approved ? now() - daysAgo * D : null, pending: null };
+    st("s1", { surahNo: 2, surah: "البقرة", ayah: 120 }, 1);
+    st("s2", { surahNo: 3, surah: "آل عمران", ayah: 45 }, 3);
+    st("s3", { surahNo: 18, surah: "الكهف", ayah: null }, 6);
+    st("s4", null, 0);
+    st("s5", { surahNo: 67, surah: "الملك", ayah: 15 }, 2);
+    const r = { id: "r1", studentId: "s5", studentName: "إبراهيم ناصر", current: { surahNo: 67, surah: "الملك", ayah: 15 }, requested: { surahNo: 67, surah: "الملك", ayah: 30 }, status: "pending", note: "", createdAt: now() - 7 * 60000 };
+    db.requests[r.id] = r;
+    db.students.s5.pending = { requestId: "r1", ...r.requested, at: r.createdAt };
+    return db;
+  }
+  function load() { try { const s = localStorage.getItem(KEY); if (s) { const d = JSON.parse(s); d.joins ||= {}; d.auth ||= {}; return d; } } catch (e) {} return seed(); }
+  let db = load();
+  function emit() { listeners.forEach(fn => fn()); }
+  function commit() {
+    const json = JSON.stringify(db);
+    try { localStorage.setItem(KEY, json); } catch (e) {}
+    ch && ch.postMessage(json);
+    emit();
+  }
+  if (ch) ch.onmessage = e => { try { db = JSON.parse(e.data); emit(); } catch (x) {} };
+  window.addEventListener("storage", e => { if (e.key === KEY && e.newValue) { db = JSON.parse(e.newValue); emit(); } });
+
+  const getSession = () => { try { return sessionStorage.getItem(SKEY); } catch (e) { return memSession; } };
+  const setSession = v => { memSession = v; try { v ? sessionStorage.setItem(SKEY, v) : sessionStorage.removeItem(SKEY); } catch (e) {} };
+  const toD = v => (v ? new Date(v) : null);
+  const clone = o => JSON.parse(JSON.stringify(o));
+  function watch(compute, cb) { const fn = () => cb(compute()); listeners.add(fn); setTimeout(fn, 60); return () => listeners.delete(fn); }
+  const err = (code) => { const e = new Error(code); e.code = code; return e; };
+  const delay = () => new Promise(r => setTimeout(r, 250));
+
+  return {
+    mode: "demo",
+    onAuth(cb) { authCb = cb; const s = getSession(); setTimeout(() => cb(s ? { uid: s } : null), 50); return () => (authCb = null); },
+    async signIn(username, password) {
+      await delay();
+      const un = String(username).trim().toLowerCase().replace(/@.*/, "");
+      const u = [...Object.values(db.users), ...Object.values(db.auth)].find(x => x.username === un);
+      if (!u || u.password !== password) throw err("auth/invalid-credential");
+      setSession(u.id); authCb && authCb({ uid: u.id });
+    },
+    async signOut() { setSession(null); authCb && authCb(null); },
+    watchSetup: cb => { setTimeout(() => cb(true), 0); return () => {}; },
+    watchProfile: (uid, cb) => watch(() => db.users[uid] ? (({ password, ...p }) => clone(p))(db.users[uid]) : null, cb),
+    watchStudents: cb => watch(() => Object.values(db.students).map(s => ({ ...clone(s), approvedAt: toD(s.approvedAt), pending: s.pending ? { ...clone(s.pending), at: toD(s.pending.at) } : null })), cb),
+    watchMyRequests: (uid, cb) => watch(() => Object.values(db.requests).filter(r => r.studentId === uid).map(r => ({ ...clone(r), createdAt: toD(r.createdAt), decidedAt: toD(r.decidedAt) })), cb),
+    watchPending: cb => watch(() => Object.values(db.requests).filter(r => r.status === "pending").map(r => ({ ...clone(r), createdAt: toD(r.createdAt) })), cb),
+    watchUsers: cb => watch(() => Object.values(db.users).map(({ password, ...u }) => clone(u)), cb),
+    watchJoin: (uid, cb) => watch(() => db.joins[uid] ? clone(db.joins[uid]) : null, cb),
+    watchJoinRequests: cb => watch(() => Object.values(db.joins).filter(j => j.status === "pending").map(j => ({ ...clone(j), createdAt: toD(j.createdAt) })), cb),
+    async signUp({ name, username, password }) {
+      await delay();
+      const taken = [...Object.values(db.users), ...Object.values(db.auth)].find(x => x.username === username);
+      if (taken) {
+        if (taken.password !== password || db.users[taken.id] || db.joins[taken.id]) throw err("auth/email-already-in-use");
+      }
+      const id = taken ? taken.id : "u" + rid();
+      db.auth[id] = { id, username, password };
+      db.joins[id] = { id, name, username, status: "pending", createdAt: now() };
+      commit();
+      setSession(id); authCb && authCb({ uid: id });
+    },
+    async decideJoin(j, status) {
+      await delay();
+      const r = db.joins[j.id]; if (!r || r.status !== "pending") throw err("failed-precondition");
+      r.status = status; r.decidedAt = now();
+      if (status === "approved") {
+        db.users[r.id] = { id: r.id, name: r.name, username: r.username, role: "student", password: (db.auth[r.id] || {}).password, createdAt: now() };
+        db.students[r.id] = { id: r.id, name: r.name, approved: null, approvedAt: null, pending: null };
+        delete db.auth[r.id];
+      }
+      commit();
+    },
+    async submitRequest(student, requested) {
+      await delay();
+      const s = db.students[student.id];
+      if (!s) throw err("not-found");
+      if (s.pending) throw err("already-pending");
+      const id = "r" + rid();
+      db.requests[id] = { id, studentId: s.id, studentName: s.name, current: s.approved ? clone(s.approved) : null, requested, status: "pending", note: "", createdAt: now() };
+      s.pending = { requestId: id, ...requested, at: now() };
+      commit();
+    },
+    async cancelRequest(req) {
+      await delay();
+      const r = db.requests[req.id]; if (!r || r.status !== "pending") throw err("failed-precondition");
+      r.status = "cancelled"; r.decidedAt = now();
+      if (db.students[r.studentId]) db.students[r.studentId].pending = null;
+      commit();
+    },
+    async decide(req, status, note, teacher) {
+      await delay();
+      const r = db.requests[req.id]; if (!r || r.status !== "pending") throw err("failed-precondition");
+      Object.assign(r, { status, note: note || "", decidedAt: now(), decidedBy: teacher.id, decidedByName: teacher.name });
+      const s = db.students[r.studentId];
+      if (s) { s.pending = null; if (status === "approved") { s.approved = clone(r.requested); s.approvedAt = now(); } }
+      commit();
+    },
+    async createAccount({ name, username, password, role, initial }) {
+      await delay();
+      if ([...Object.values(db.users), ...Object.values(db.auth)].some(u => u.username === username)) throw err("auth/email-already-in-use");
+      const id = "u" + rid();
+      db.users[id] = { id, name, username, role, password, createdAt: now() };
+      if (role === "student") db.students[id] = { id, name, approved: initial || null, approvedAt: initial ? now() : null, pending: null };
+      commit();
+    },
+    async deleteAccount(uid) {
+      await delay();
+      const gone = db.users[uid];
+      if (gone && gone.password) db.auth[uid] = { id: uid, username: gone.username, password: gone.password };
+      delete db.users[uid]; delete db.students[uid]; delete db.joins[uid];
+      for (const id in db.requests) if (db.requests[id].studentId === uid) delete db.requests[id];
+      commit();
+    },
+    async bootstrap() { throw err("unsupported"); },
+    reset() { db = seed(); commit(); }
+  };
+}
+
+/* =====================================================================
+   الحالة العامة
+   ===================================================================== */
+const S = {
+  user: null, profile: undefined, students: [], myRequests: [], pending: [], users: [], join: undefined, joins: [], knownJoins: null,
+  loginMode: "member", studentsReady: false, knownPending: null, myReqStatus: null, prevApproved: null,
+  flash: {}, freshIds: new Set()
+};
+const subs = { session: [], role: [], setup: [] };
+const stop = g => { subs[g].forEach(u => { try { u && u(); } catch (e) {} }); subs[g] = []; };
+
+/* ---------- رسائل الأخطاء ---------- */
+function errText(e) {
+  const c = (e && (e.code || e.message)) || "";
+  const map = {
+    "auth/invalid-credential": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+    "auth/wrong-password": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+    "auth/user-not-found": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+    "auth/invalid-email": "اسم المستخدم غير صالح.",
+    "auth/email-already-in-use": "اسم المستخدم مستخدم من قبل.",
+    "auth/weak-password": "كلمة المرور يجب ألا تقل عن 6 أحرف.",
+    "auth/too-many-requests": "محاولات كثيرة، انتظر قليلًا ثم أعد المحاولة.",
+    "auth/network-request-failed": "تعذّر الاتصال بالإنترنت.",
+    "auth/operation-not-allowed": "فعّل الدخول بالبريد وكلمة المرور (Email/Password) في Firebase ← Authentication.",
+    "auth/configuration-not-found": "فعّل خدمة Authentication وطريقة Email/Password في Firebase.",
+    "permission-denied": "لا تملك صلاحية لهذا الإجراء، أو أن قواعد الأمان لم تُنشر بعد.",
+    "already-pending": "لديك طلب بانتظار موافقة المعلّم.",
+    "failed-precondition": "تغيّرت حالة الطلب، حدّث القائمة.",
+    "not-found": "لم يُعثر على السجل."
+  };
+  for (const k in map) if (c.includes(k)) return map[k];
+  return "حدث خطأ غير متوقع: " + c;
+}
+
+/* ---------- تنبيهات ---------- */
+function toast(msg, type = "") {
+  const t = document.createElement("div");
+  t.className = "toast " + type; t.textContent = msg;
+  $("#toasts").appendChild(t);
+  setTimeout(() => { t.style.transition = "opacity .3s"; t.style.opacity = "0"; setTimeout(() => t.remove(), 300); }, 3800);
+}
+let audioCtx;
+function chime() {
+  try {
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(880, audioCtx.currentTime); o.frequency.setValueAtTime(1320, audioCtx.currentTime + .12);
+    g.gain.setValueAtTime(.0001, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(.15, audioCtx.currentTime + .02); g.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + .4);
+    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + .42);
+  } catch (e) {}
+}
+function confirmBox(msg) {
+  return new Promise(res => {
+    const d = $("#confirmDlg"); $("#confirmMsg").textContent = msg; d.returnValue = "";
+    d.onclose = () => res(d.returnValue === "yes"); d.showModal();
+  });
+}
+
+/* =====================================================================
+   التهيئة
+   ===================================================================== */
+let backend;
+$("#schoolName").textContent = CFG.schoolName;
+$("#appTitle").textContent = CFG.title;
+$("#appSubtitle").textContent = CFG.subtitle;
+document.title = `${CFG.title} — ${CFG.schoolName}`;
+
+// قوائم السور
+const surahOpts = SURAHS.map(s => `<option value="${s.no}">${s.no}. ${s.name} (${s.ayat} آية)</option>`).join("");
+$("#reqForm").surah.innerHTML = surahOpts;
+$("#accForm").surah.insertAdjacentHTML("beforeend", surahOpts);
+
+try {
+  backend = FB_ON ? await makeFirebaseBackend(CFG.firebase) : makeDemoBackend();
+} catch (e) {
+  $("#boot").classList.add("hidden");
+  $("#banners").innerHTML = `<div class="banner err">تعذّر تحميل Firebase. تحقّق من اتصال الإنترنت ومن صحة الإعدادات في config.js.</div>`;
+  throw e;
+}
+
+if (backend.mode === "demo") {
+  $("#banners").innerHTML = `<div class="banner demo"><b>وضع تجريبي:</b> البيانات محفوظة في هذا المتصفح فقط وتتزامن لحظيًا بين تبويباته. افتح اللوحة في تبويبين (طالب + معلّم) لتجربة المزامنة. للتشغيل الحقيقي بين الأجهزة أضف إعدادات Firebase في config.js.</div>`;
+  $("#demoHint").innerHTML = `حسابات تجريبية (كلمة المرور لجميعها <b dir="ltr">123456</b>): المعلّم <b dir="ltr">teacher</b> — الطلاب <b dir="ltr">abdullah</b>، <b dir="ltr">yousef</b>، <b dir="ltr">omar</b>، <b dir="ltr">saad</b>، <b dir="ltr">ibrahim</b> — المشرف <b dir="ltr">supervisor</b> — طالب ينتظر الموافقة <b dir="ltr">faisal</b>`;
+  $("#footer").innerHTML = `<button class="linkbtn" id="resetDemo">إعادة ضبط البيانات التجريبية</button>`;
+  $("#resetDemo").onclick = async () => { if (await confirmBox("ستُحذف كل التعديلات التجريبية وتعود البيانات الأصلية. متابعة؟")) { backend.reset(); toast("أُعيدت البيانات التجريبية", "ok"); } };
+}
+
+/* ---------- حالة الاتصال ---------- */
+function updateLive() {
+  const on = navigator.onLine;
+  $("#liveDot").classList.toggle("off", !on);
+  $("#liveDot span").textContent = on ? "مباشر" : "غير متصل";
+}
+addEventListener("online", updateLive); addEventListener("offline", updateLive); updateLive();
+
+/* =====================================================================
+   المصادقة والاشتراكات
+   ===================================================================== */
+backend.onAuth(user => {
+  stop("session"); stop("role"); stop("setup");
+  S.user = user; S.profile = undefined; S.students = []; S.myRequests = []; S.pending = []; S.users = [];
+  S.studentsReady = false; S.knownPending = null; S.myReqStatus = null; S.prevApproved = null;
+  S.join = undefined; S.joins = []; S.knownJoins = null;
+  if (!user) {
+    subs.setup.push(backend.watchSetup(done => {
+      $("#setupBox").classList.toggle("hidden", done);
+      $("#signupRow").classList.toggle("hidden", !done);
+    }));
+    render(); return;
+  }
+  render();
+  subs.session.push(backend.watchJoin(user.uid, j => {
+    const was = S.join;
+    S.join = j;
+    if (was && was.status === "pending" && j && j.status === "rejected") { toast("لم يوافق المعلّم على طلب انضمامك", "err"); chime(); }
+    if (was && was.status === "pending" && j && j.status === "approved") { toast("✓ وافق المعلّم على انضمامك، أهلًا بك", "ok"); chime(); }
+    render();
+  }));
+  subs.session.push(backend.watchProfile(user.uid, p => {
+    const prevRole = S.profile && S.profile.role;
+    if (S.loginMode === "teacher" && p && p.role !== "teacher") {
+      S.loginMode = "member"; toast("هذا الحساب ليس حساب معلّم.", "err"); backend.signOut(); return;
+    }
+    S.loginMode = "member";
+    S.profile = p;
+    if (!p || p.role !== prevRole) startRoleWatchers();
+    render();
+  }, e => { S.profile = null; render(); toast(errText(e), "err"); }));
+});
+
+function startRoleWatchers() {
+  stop("role");
+  const p = S.profile; if (!p) return;
+  const onErr = e => toast(errText(e), "err");
+  subs.role.push(backend.watchStudents(list => {
+    S.students = list; S.studentsReady = true;
+    renderStats(); renderTable(); if (p.role === "student") renderStudentPanel();
+  }, onErr));
+  if (p.role === "student") {
+    subs.role.push(backend.watchMyRequests(S.user.uid, list => {
+      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const latest = list[0];
+      if (S.myReqStatus && latest && S.myReqStatus.id === latest.id && S.myReqStatus.status === "pending" && latest.status !== "pending") {
+        if (latest.status === "approved") { toast("✓ وافق المعلّم على طلبك واعتُمد موضعك الجديد", "ok"); chime(); }
+        if (latest.status === "rejected") { toast("رُفض طلبك" + (latest.note ? `: ${latest.note}` : ""), "err"); chime(); }
+      }
+      S.myReqStatus = latest ? { id: latest.id, status: latest.status } : null;
+      S.myRequests = list; renderStudentPanel();
+    }, onErr));
+  }
+  if (p.role === "teacher") {
+    subs.role.push(backend.watchPending(list => {
+      list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      S.freshIds = new Set();
+      if (S.knownPending) {
+        const fresh = list.filter(r => !S.knownPending.has(r.id));
+        S.freshIds = new Set(fresh.map(r => r.id));
+        if (fresh.length) { toast(`طلب جديد من ${fresh.map(r => r.studentName).join("، ")}`, "warn"); chime(); }
+      }
+      S.knownPending = new Set(list.map(r => r.id));
+      S.pending = list; renderRequests();
+    }, onErr));
+    subs.role.push(backend.watchUsers(list => { S.users = list; renderAccounts(); }, onErr));
+    subs.role.push(backend.watchJoinRequests(list => {
+      list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      if (S.knownJoins) {
+        const fresh = list.filter(j => !S.knownJoins.has(j.id));
+        if (fresh.length) { toast(`طلب انضمام جديد من ${fresh.map(j => j.name).join("، ")}`, "warn"); chime(); }
+      }
+      S.knownJoins = new Set(list.map(j => j.id));
+      S.joins = list; renderJoins();
+    }, onErr));
+  }
+}
+
+/* =====================================================================
+   العرض
+   ===================================================================== */
+function render() {
+  $("#boot").classList.add("hidden");
+  const u = S.user, p = S.profile;
+  $("#landing").classList.toggle("hidden", !!u);
+  $("#inactive").classList.toggle("hidden", !(u && p === null));
+  if (u && p === null) {
+    const j = S.join;
+    const [t, m] = j && j.status === "pending"
+      ? ["طلبك بانتظار موافقة المعلّم", `أُرسل طلب انضمامك باسم «${j.name}». ستُفتح لك اللوحة هنا تلقائيًا فور موافقة المعلّم، ويمكنك إغلاق الصفحة والدخول لاحقًا باسم المستخدم «${j.username}».`]
+      : j && j.status === "rejected"
+      ? ["لم تتم الموافقة على طلب الانضمام", "لم يوافق المعلّم على طلبك. تواصل معه مباشرة إن كان ذلك خطأ."]
+      : ["الحساب غير مفعّل", "سُجّل دخولك، لكن حسابك غير مرتبط بأي صلاحية في اللوحة. تواصل مع المعلّم لإضافتك."];
+    $("#inTitle").textContent = t; $("#inMsg").textContent = m;
+  }
+  $("#dash").classList.toggle("hidden", !(u && p));
+  if (u && p === undefined) $("#boot").classList.remove("hidden");
+  $("#btnLogin").classList.toggle("hidden", !!u);
+  $("#btnTeacherLogin").classList.toggle("hidden", !!(u && p && p.role === "teacher"));
+  $("#btnLogout").classList.toggle("hidden", !u);
+  $("#userChip").classList.toggle("hidden", !(u && p));
+  if (p) { $("#userName").textContent = p.name; $("#userRole").textContent = ROLE_AR[p.role] || p.role; }
+  $("#studentPanel").classList.toggle("hidden", !(p && p.role === "student"));
+  $("#teacherPanel").classList.toggle("hidden", !(p && p.role === "teacher"));
+  if (p) { renderStats(); renderTable(); if (p.role === "student") renderStudentPanel(); if (p.role === "teacher") { renderRequests(); renderJoins(); renderAccounts(); } }
+}
+
+function setNum(el, v) { if (el.textContent !== String(v)) { el.textContent = v; el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); } }
+function renderStats() {
+  const st = S.students;
+  setNum($("#stTotal"), st.length);
+  setNum($("#stApproved"), st.filter(s => s.approved && s.approved.surahNo).length);
+  const pend = st.filter(s => s.pending).length;
+  setNum($("#stPending"), pend);
+  $("#stPendingBox").classList.toggle("has", pend > 0);
+}
+
+function renderTable() {
+  const tb = $("#tbody");
+  if (!S.studentsReady) { tb.innerHTML = `<tr class="empty-row"><td colspan="5" class="empty-state">جارٍ تحميل البيانات…</td></tr>`; return; }
+  const q = $("#q").value.trim();
+  const sort = $("#sort").value;
+  let rows = S.students.filter(s => !q || s.name.includes(q));
+  const coll = new Intl.Collator("ar");
+  rows.sort((a, b) => {
+    if (sort === "recent") return (b.approvedAt || 0) - (a.approvedAt || 0) || coll.compare(a.name, b.name);
+    if (sort === "surah") return ((a.approved?.surahNo) || 999) - ((b.approved?.surahNo) || 999) || ((a.approved?.ayah) || 0) - ((b.approved?.ayah) || 0);
+    return coll.compare(a.name, b.name);
+  });
+  // تحديد الصفوف التي تغيّر موضعها لتمييزها
+  const prev = S.prevApproved, nowMap = {}, t = Date.now();
+  for (const s of S.students) {
+    const key = s.approved ? `${s.approved.surahNo}:${s.approved.ayah ?? ""}` : "";
+    nowMap[s.id] = key;
+    if (prev && prev[s.id] !== undefined && prev[s.id] !== key) S.flash[s.id] = t + 2400;
+  }
+  S.prevApproved = nowMap;
+  const changed = new Set(Object.keys(S.flash).filter(id => S.flash[id] > t));
+  if (!rows.length) { tb.innerHTML = `<tr class="empty-row"><td colspan="5" class="empty-state">${S.students.length ? "لا توجد نتائج مطابقة لبحثك." : "لا يوجد طلاب بعد."}</td></tr>`; return; }
+  const me = S.user && S.user.uid;
+  tb.innerHTML = rows.map((s, i) => {
+    const a = s.approved;
+    const d = s.approvedAt;
+    return `<tr data-id="${s.id}" class="${changed.has(s.id) ? "flash" : ""} ${s.id === me ? "me" : ""}">
+      <td class="num">${i + 1}</td>
+      <td class="c-name"><span class="sname">${esc(s.name)}</span>${s.pending ? `<span class="badge pending pend-dot">طلب قيد المراجعة</span>` : ""}</td>
+      <td class="c-surah">${a && a.surahNo ? `<span class="surah">${esc(a.surah)}</span><span class="sno">(${a.surahNo})</span>` : `<span class="none">لم يُعتمد بعد</span>`}</td>
+      <td class="c-ayah">${a && a.ayah ? a.ayah : (a && a.surahNo ? `<span class="none">—</span>` : "")}</td>
+      <td class="c-date">${a && d ? `<span class="date">${fmtDate.format(d)}<small>${fmtAlt.format(d)} · ${fmtTime.format(d)}</small></span>` : `<span class="none">—</span>`}</td>
+    </tr>`;
+  }).join("");
+}
+$("#q").addEventListener("input", renderTable);
+$("#sort").addEventListener("change", renderTable);
+
+/* ---------- لوحة الطالب ---------- */
+const STATUS_AR = { pending: "بانتظار موافقة المعلّم", approved: "تمت الموافقة", rejected: "مرفوض", cancelled: "أُلغي" };
+function renderStudentPanel() {
+  const el = $("#studentPanel");
+  if (!S.profile || S.profile.role !== "student") return;
+  const me = S.students.find(s => s.id === S.user.uid);
+  if (!S.studentsReady) { el.innerHTML = `<div class="loading" style="padding:20px"><div class="spinner"></div></div>`; return; }
+  if (!me) { el.innerHTML = `<div class="panel-head"><h2>قراءتي</h2></div><p class="muted">لم يُنشأ سجل القراءة الخاص بك بعد. تواصل مع المعلّم.</p>`; return; }
+  const reqs = S.myRequests;
+  const pendReq = reqs.find(r => r.status === "pending");
+  const pendPos = pendReq ? pendReq.requested : me.pending;
+  const latest = reqs[0];
+  const histOpen = !!el.querySelector("details[open]");
+  const showDecision = latest && (latest.status === "approved" || latest.status === "rejected");
+  el.innerHTML = `
+    <div class="panel-head">
+      <h2>قراءتي</h2>
+      <button class="btn primary" id="btnReq" ${pendPos ? "disabled" : ""}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+        طلب تحديث قراءتي
+      </button>
+    </div>
+    <div class="pos-grid">
+      <div class="pos ${me.approved ? "" : "empty"}">
+        <span class="lbl">موضعي المعتمد</span>
+        <b>${esc(posText(me.approved))}</b>
+        ${me.approvedAt ? `<small>اعتُمد ${fmtDate.format(me.approvedAt)}</small>` : ""}
+      </div>
+      ${pendPos ? `
+      <div class="pos req">
+        <span class="lbl">الموضع الذي طلبت اعتماده</span>
+        <b>${esc(posText(pendPos))}</b>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap">
+          <span class="badge pending">بانتظار موافقة المعلّم</span>
+          ${pendReq ? `<button class="linkbtn" id="btnCancelReq">إلغاء الطلب</button>` : ""}
+        </div>
+      </div>` : `
+      <div class="pos empty">
+        <span class="lbl">الموضع الذي طلبت اعتماده</span>
+        <b>لا يوجد طلب قائم</b>
+        <small>اضغط «طلب تحديث قراءتي» بعد أن تقرأ.</small>
+      </div>`}
+    </div>
+    ${showDecision ? `
+    <div class="decision ${latest.status}">
+      <span class="badge ${latest.status}">${STATUS_AR[latest.status]}</span>
+      <div>
+        <div>آخر طلب: <b>${esc(posText(latest.requested))}</b>${latest.decidedAt ? ` <span class="muted" style="font-size:.82rem">· ${ago(latest.decidedAt)}</span>` : ""}</div>
+        ${latest.note ? `<div class="note">ملاحظة المعلّم: ${esc(latest.note)}</div>` : ""}
+        ${latest.status === "rejected" ? `<div class="note muted">بقي موضعك المعتمد السابق كما هو.</div>` : ""}
+      </div>
+    </div>` : ""}
+    ${reqs.length ? `
+    <details class="history" ${histOpen ? "open" : ""}>
+      <summary>سجل طلباتي (${reqs.length})</summary>
+      <ul>${reqs.slice(0, 10).map(r => `<li><span>${esc(posText(r.requested))} <span class="muted" style="font-size:.8rem">· ${r.createdAt ? fmtDate.format(r.createdAt) : ""}</span>${r.note ? `<br><small class="muted">${esc(r.note)}</small>` : ""}</span><span class="badge ${r.status}">${STATUS_AR[r.status] || r.status}</span></li>`).join("")}</ul>
+    </details>` : ""}
+  `;
+  $("#btnReq").onclick = () => openReqDialog(me);
+  const c = $("#btnCancelReq");
+  if (c) c.onclick = async () => {
+    if (!(await confirmBox("هل تريد إلغاء طلب التحديث الحالي؟"))) return;
+    c.disabled = true;
+    try { await backend.cancelRequest(pendReq); toast("أُلغي الطلب"); } catch (e) { toast(errText(e), "err"); c.disabled = false; }
+  };
+}
+
+function openReqDialog(me) {
+  const f = $("#reqForm"), d = $("#reqDlg");
+  $("#reqErr").textContent = "";
+  f.surah.value = (me.approved && me.approved.surahNo) || 1;
+  f.ayah.value = "";
+  $("#cmpCur").textContent = posText(me.approved);
+  const upd = () => {
+    const s = SURAHS[+f.surah.value - 1];
+    f.ayah.max = s.ayat;
+    $("#ayahHint").textContent = `من 1 إلى ${s.ayat}`;
+    const a = parseInt(f.ayah.value, 10);
+    $("#cmpNew").textContent = posText({ surahNo: s.no, surah: s.name, ayah: a > 0 ? a : null });
+  };
+  f.surah.onchange = upd; f.ayah.oninput = upd; upd();
+  f.onsubmit = async ev => {
+    ev.preventDefault();
+    const s = SURAHS[+f.surah.value - 1];
+    const raw = f.ayah.value.trim();
+    let ayah = null;
+    if (raw) {
+      ayah = parseInt(raw, 10);
+      if (!(ayah >= 1 && ayah <= s.ayat)) { $("#reqErr").textContent = `رقم الآية في سورة ${s.name} من 1 إلى ${s.ayat}.`; return; }
+    }
+    const requested = { surahNo: s.no, surah: s.name, ayah };
+    if (samePos(requested, me.approved)) { $("#reqErr").textContent = "هذا هو موضعك المعتمد حاليًا."; return; }
+    const btn = $("#reqSubmit"); btn.disabled = true; btn.textContent = "جارٍ الإرسال…";
+    try { await backend.submitRequest(me, requested); d.close(); toast("أُرسل طلبك للمعلّم", "ok"); }
+    catch (e) { $("#reqErr").textContent = errText(e); }
+    finally { btn.disabled = false; btn.textContent = "إرسال الطلب"; }
+  };
+  d.showModal();
+}
+
+/* ---------- بوابة المعلّم: الطلبات ---------- */
+const arrow = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>`;
+function renderRequests() {
+  const box = $("#reqList");
+  const list = S.pending;
+  const cnt = $("#reqCount"); cnt.textContent = list.length; cnt.classList.toggle("zero", !list.length);
+  $("#reqEmpty").classList.toggle("hidden", list.length > 0);
+  const ids = new Set(list.map(r => r.id));
+  [...box.children].forEach(c => { if (!ids.has(c.dataset.id)) c.remove(); });
+  list.forEach((r, i) => {
+    let card = box.querySelector(`[data-id="${r.id}"]`);
+    if (!card) {
+      card = document.createElement("article");
+      card.className = "req" + (S.freshIds.has(r.id) ? " new" : "");
+      card.dataset.id = r.id;
+      card.innerHTML = `
+        <header><b>${esc(r.studentName)}</b><time data-ts></time></header>
+        <div class="move">
+          <div><span class="lbl">الموضع الحالي</span><span class="val">${esc(posText(r.current))}</span></div>
+          ${arrow}
+          <div><span class="lbl">الموضع المطلوب</span><span class="val to">${esc(posText(r.requested))}</span></div>
+        </div>
+        <textarea maxlength="300" placeholder="ملاحظة للطالب (اختيارية)"></textarea>
+        <div class="actions"><button class="btn approve">موافقة</button><button class="btn reject">رفض</button></div>`;
+      const act = async status => {
+        const btns = card.querySelectorAll("button"); btns.forEach(b => (b.disabled = true));
+        try {
+          await backend.decide(r, status, card.querySelector("textarea").value.trim(), S.profile);
+          toast(status === "approved" ? `اعتُمد موضع ${r.studentName}` : `رُفض طلب ${r.studentName}`, status === "approved" ? "ok" : "");
+        } catch (e) { toast(errText(e), "err"); btns.forEach(b => (b.disabled = false)); }
+      };
+      card.querySelector(".approve").onclick = () => act("approved");
+      card.querySelector(".reject").onclick = () => act("rejected");
+      setTimeout(() => card.classList.remove("new"), 4000);
+    }
+    const t = card.querySelector("time"); t.dataset.ts = r.createdAt ? +r.createdAt : ""; t.textContent = ago(r.createdAt);
+    if (box.children[i] !== card) box.insertBefore(card, box.children[i] || null);
+  });
+}
+setInterval(() => {
+  document.querySelectorAll("time[data-ts]").forEach(t => { if (t.dataset.ts) t.textContent = ago(new Date(+t.dataset.ts)); });
+}, 30000);
+
+/* ---------- بوابة المعلّم: طلبات الانضمام ---------- */
+function renderJoins() {
+  const list = S.joins;
+  const cnt = $("#joinCount"); cnt.textContent = list.length; cnt.classList.toggle("zero", !list.length);
+  $("#joinEmpty").classList.toggle("hidden", list.length > 0);
+  $("#joinList").innerHTML = list.map(j => `
+    <article class="req" data-id="${esc(j.id)}">
+      <header><b>${esc(j.name)}</b><time data-ts="${j.createdAt ? +j.createdAt : ""}">${ago(j.createdAt)}</time></header>
+      <p class="muted" style="margin:0 0 12px">اسم المستخدم: <b dir="ltr">${esc(j.username)}</b></p>
+      <div class="actions"><button class="btn approve" data-j="approved">قبول الانضمام</button><button class="btn reject" data-j="rejected">رفض</button></div>
+    </article>`).join("");
+  $("#joinList").querySelectorAll("[data-j]").forEach(b => b.onclick = async () => {
+    const card = b.closest(".req"), j = S.joins.find(x => x.id === card.dataset.id), status = b.dataset.j;
+    if (!j) return;
+    if (status === "rejected" && !(await confirmBox(`رفض طلب انضمام «${j.name}»؟`))) return;
+    card.querySelectorAll("button").forEach(x => (x.disabled = true));
+    try { await backend.decideJoin(j, status); toast(status === "approved" ? `انضم ${j.name} إلى الحلقة` : `رُفض طلب ${j.name}`, status === "approved" ? "ok" : ""); }
+    catch (e) { toast(errText(e), "err"); card.querySelectorAll("button").forEach(x => (x.disabled = false)); }
+  });
+}
+
+/* ---------- بوابة المعلّم: الحسابات ---------- */
+function renderAccounts() {
+  const order = { teacher: 0, supervisor: 1, student: 2 };
+  const coll = new Intl.Collator("ar");
+  const rows = [...S.users].sort((a, b) => (order[a.role] ?? 9) - (order[b.role] ?? 9) || coll.compare(a.name || "", b.name || ""));
+  $("#accBody").innerHTML = rows.length ? rows.map(u => `
+    <tr><td>${esc(u.name)}</td><td dir="ltr" style="text-align:right">${esc(u.username || "")}</td>
+    <td><span class="role-b ${u.role}">${ROLE_AR[u.role] || esc(u.role)}</span></td>
+    <td style="text-align:left">${u.id !== S.user.uid ? `<button class="btn ghost sm" data-del="${u.id}">حذف</button>` : `<span class="muted" style="font-size:.8rem">حسابك</span>`}</td></tr>`).join("")
+    : `<tr><td colspan="4" class="empty-state">لا توجد حسابات.</td></tr>`;
+  $("#accBody").querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    const u = S.users.find(x => x.id === b.dataset.del);
+    if (!(await confirmBox(`حذف حساب «${u.name}»؟ سيُزال من اللوحة مع سجل قراءته.`))) return;
+    b.disabled = true;
+    try { await backend.deleteAccount(u.id); toast("حُذف الحساب"); } catch (e) { toast(errText(e), "err"); b.disabled = false; }
+  });
+}
+const accForm = $("#accForm");
+accForm.role.onchange = () => $("#accStart").classList.toggle("hidden", accForm.role.value !== "student");
+accForm.onsubmit = async ev => {
+  ev.preventDefault();
+  const f = accForm, errEl = $("#accErr"); errEl.textContent = "";
+  const name = f.name.value.trim(), username = f.username.value.trim().toLowerCase(), password = f.password.value, role = f.role.value;
+  if (!USER_RE.test(username)) { errEl.textContent = "اسم المستخدم: حروف إنجليزية وأرقام فقط (3 أحرف على الأقل)."; return; }
+  if (password.length < 6) { errEl.textContent = "كلمة المرور 6 أحرف على الأقل."; return; }
+  let initial = null;
+  if (role === "student" && f.surah.value) {
+    const s = SURAHS[+f.surah.value - 1]; const a = parseInt(f.ayah.value, 10);
+    if (f.ayah.value && !(a >= 1 && a <= s.ayat)) { errEl.textContent = `رقم الآية في سورة ${s.name} من 1 إلى ${s.ayat}.`; return; }
+    initial = { surahNo: s.no, surah: s.name, ayah: a > 0 ? a : null };
+  }
+  const btn = f.querySelector("[type=submit]"); btn.disabled = true;
+  try {
+    await backend.createAccount({ name, username, password, role, initial });
+    toast(`أُضيف ${ROLE_AR[role]}: ${name} — اسم المستخدم ${username}`, "ok");
+    f.reset(); $("#accStart").classList.remove("hidden");
+  } catch (e) { errEl.textContent = errText(e); }
+  finally { btn.disabled = false; }
+};
+
+/* ---------- تبويبات المعلّم ---------- */
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+  $("#tab-req").classList.toggle("hidden", t.dataset.tab !== "req");
+  $("#tab-join").classList.toggle("hidden", t.dataset.tab !== "join");
+  $("#tab-acc").classList.toggle("hidden", t.dataset.tab !== "acc");
+});
+
+/* =====================================================================
+   الدخول والخروج والإعداد الأول
+   ===================================================================== */
+function openLogin(mode) {
+  S.loginMode = mode;
+  if (S.user) { // معلّم يدخل وهو مسجّل كطالب/مشرف: نخرج أولًا
+    backend.signOut();
+  }
+  $("#loginTitle").textContent = mode === "teacher" ? "دخول المعلّم" : "دخول الطالب / المشرف";
+  $("#loginErr").textContent = "";
+  $("#loginForm").reset();
+  $("#loginDlg").showModal();
+}
+$("#btnLogin").onclick = () => openLogin("member");
+$("#btnTeacherLogin").onclick = () => openLogin("teacher");
+document.querySelectorAll("[data-login]").forEach(b => b.onclick = () => openLogin(b.dataset.login));
+$("#btnLogout").onclick = () => backend.signOut();
+document.querySelectorAll("[data-action=logout]").forEach(b => b.onclick = () => backend.signOut());
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+
+$("#loginForm").onsubmit = async ev => {
+  ev.preventDefault();
+  const f = ev.target, btn = $("#loginSubmit");
+  $("#loginErr").textContent = ""; btn.disabled = true; btn.textContent = "جارٍ الدخول…";
+  try {
+    await backend.signIn(f.username.value, f.password.value);
+    $("#loginDlg").close();
+  } catch (e) { $("#loginErr").textContent = errText(e); }
+  finally { btn.disabled = false; btn.textContent = "دخول"; }
+};
+
+$("#btnSignup").onclick = () => { $("#signupErr").textContent = ""; $("#signupForm").reset(); $("#signupDlg").showModal(); };
+$("#signupForm").onsubmit = async ev => {
+  ev.preventDefault();
+  const f = ev.target, errEl = $("#signupErr"); errEl.textContent = "";
+  const name = f.name.value.trim(), username = f.username.value.trim().toLowerCase(), password = f.password.value;
+  if (name.length < 2) { errEl.textContent = "اكتب اسمك الكامل."; return; }
+  if (!USER_RE.test(username)) { errEl.textContent = "اسم المستخدم: حروف إنجليزية وأرقام فقط (3 أحرف على الأقل)."; return; }
+  if (password.length < 6) { errEl.textContent = "كلمة المرور 6 أحرف على الأقل."; return; }
+  if (password !== f.password2.value) { errEl.textContent = "كلمتا المرور غير متطابقتين."; return; }
+  const btn = $("#signupSubmit"); btn.disabled = true; btn.textContent = "جارٍ الإرسال…";
+  try { S.loginMode = "member"; await backend.signUp({ name, username, password }); $("#signupDlg").close(); toast("أُرسل طلب انضمامك إلى المعلّم", "ok"); }
+  catch (e) { errEl.textContent = errText(e); }
+  finally { btn.disabled = false; btn.textContent = "إنشاء الحساب وطلب الانضمام"; }
+};
+
+$("#btnSetup").onclick = () => { $("#setupErr").textContent = ""; $("#setupDlg").showModal(); };
+$("#setupForm").onsubmit = async ev => {
+  ev.preventDefault();
+  const f = ev.target;
+  const username = f.username.value.trim().toLowerCase();
+  if (!USER_RE.test(username)) { $("#setupErr").textContent = "اسم المستخدم: حروف إنجليزية وأرقام فقط."; return; }
+  const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
+  try {
+    S.loginMode = "teacher";
+    await backend.bootstrap({ name: f.name.value.trim(), username, password: f.password.value });
+    $("#setupDlg").close(); toast("أُنشئ حساب المعلّم بنجاح", "ok");
+  } catch (e) { S.loginMode = "member"; $("#setupErr").textContent = errText(e); }
+  finally { btn.disabled = false; }
+};
+</script>
+</body>
+</html>
