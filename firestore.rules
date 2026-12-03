@@ -1,0 +1,127 @@
+rules_version = '2';
+
+// قواعد أمان لوحة متابعة القراءة
+// - الجدول متاح فقط للحسابات المصرّح لها (طالب / مشرف / معلّم)
+// - كل طالب يرسل طلبًا باسمه فقط، ولا يستطيع تعديل موضعه المعتمد
+// - الاعتماد والرفض وإدارة الحسابات وقبول انضمام الطلاب للمالك (المعلّم) وحده
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function userDoc() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function hasProfile() { return signedIn() && exists(userDoc()); }
+    function role() { return get(userDoc()).data.role; }
+    function isMember() { return hasProfile() && role() in ['student', 'supervisor', 'teacher']; }
+    function isTeacher() { return hasProfile() && role() == 'teacher'; }
+    function isStaff() { return hasProfile() && role() in ['teacher', 'supervisor']; }
+    function isStudent() { return hasProfile() && role() == 'student'; }
+    function setupPath() { return /databases/$(database)/documents/meta/setup; }
+    function studentPath(sid) { return /databases/$(database)/documents/students/$(sid); }
+    function requestPath(rid) { return /databases/$(database)/documents/requests/$(rid); }
+
+    function validPos(p) {
+      return p.keys().hasOnly(['surahNo', 'surah', 'ayah'])
+        && p.surahNo is int && p.surahNo >= 1 && p.surahNo <= 114
+        && p.surah is string && p.surah.size() <= 20
+        && (p.ayah == null || (p.ayah is int && p.ayah >= 1 && p.ayah <= 286));
+    }
+
+    // ---------- الإعداد الأول (إنشاء أول معلّم مرة واحدة فقط) ----------
+    match /meta/setup {
+      allow read: if true;
+      allow create: if signedIn()
+        && !exists(setupPath())
+        && request.resource.data.by == request.auth.uid
+        && getAfter(userDoc()).data.role == 'teacher';
+    }
+
+    // ---------- الحسابات والصلاحيات ----------
+    // المالك (المعلّم) واحد فقط: يُنشأ مرة واحدة في الإعداد الأول، ولا يمكن إنشاء معلّم آخر بعده
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
+      allow create: if (isTeacher() && request.resource.data.role in ['student', 'supervisor'])
+        || (signedIn() && request.auth.uid == uid
+            && request.resource.data.role == 'teacher'
+            && !exists(setupPath()) && existsAfter(setupPath()));
+      allow update: if isTeacher() && uid != request.auth.uid
+        && request.resource.data.role in ['student', 'supervisor'];
+      allow delete: if isTeacher() && uid != request.auth.uid;
+    }
+
+    // ---------- طلبات انضمام الطلاب (الطالب ينشئ حسابه، والمالك يوافق) ----------
+    match /joinRequests/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
+      allow create: if signedIn() && request.auth.uid == uid
+        && exists(setupPath())
+        && !exists(userDoc())
+        && request.resource.data.keys().hasOnly(['name', 'username', 'status', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
+        && request.resource.data.username is string
+        && request.auth.token.email.split('@')[0] == request.resource.data.username
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update: if isTeacher()
+        && resource.data.status == 'pending'
+        && request.resource.data.status in ['approved', 'rejected']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt']);
+      allow delete: if isTeacher();
+    }
+
+    // ---------- سجل القراءة المعتمد لكل طالب (الجدول) ----------
+    match /students/{sid} {
+      allow read: if isMember();
+      allow create, delete: if isTeacher();
+      allow update: if isTeacher() || (
+        isStudent() && request.auth.uid == sid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pending'])
+        && (
+          // فتح طلب جديد: لا يوجد طلب قائم، والطلب المرتبط يُنشأ في الدفعة نفسها باسم الطالب
+          (resource.data.pending == null
+            && request.resource.data.pending != null
+            && getAfter(requestPath(request.resource.data.pending.requestId)).data.studentId == sid
+            && getAfter(requestPath(request.resource.data.pending.requestId)).data.status == 'pending')
+          ||
+          // إلغاء الطلب القائم من الطالب نفسه
+          (resource.data.pending != null
+            && request.resource.data.pending == null
+            && getAfter(requestPath(resource.data.pending.requestId)).data.status == 'cancelled')
+        )
+      );
+    }
+
+    // ---------- طلبات التحديث ----------
+    match /requests/{rid} {
+      allow read: if (signedIn() && resource.data.studentId == request.auth.uid) || isStaff();
+
+      // الطالب يرسل طلبًا باسمه فقط
+      allow create: if isStudent()
+        && request.resource.data.keys().hasOnly(['studentId', 'studentName', 'current', 'requested', 'status', 'note', 'createdAt'])
+        && request.resource.data.studentId == request.auth.uid
+        && request.resource.data.studentName == get(studentPath(request.auth.uid)).data.name
+        && request.resource.data.current == get(studentPath(request.auth.uid)).data.approved
+        && get(studentPath(request.auth.uid)).data.pending == null
+        && getAfter(studentPath(request.auth.uid)).data.pending.requestId == rid
+        && validPos(request.resource.data.requested)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.note == ''
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if
+        // المعلّم فقط يوافق أو يرفض
+        (isTeacher()
+          && resource.data.status == 'pending'
+          && request.resource.data.status in ['approved', 'rejected']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'decidedAt', 'decidedBy', 'decidedByName'])
+          && request.resource.data.note is string && request.resource.data.note.size() <= 300)
+        ||
+        // الطالب يلغي طلبه القائم فقط
+        (signedIn() && resource.data.studentId == request.auth.uid
+          && resource.data.status == 'pending'
+          && request.resource.data.status == 'cancelled'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt']));
+
+      allow delete: if isTeacher();
+    }
+  }
+}
