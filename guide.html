@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل التشغيل — لوحة متابعة القراءة</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;background:#f5f1e8;color:#1d2a24;line-height:1.85;margin:0}
+.wrap{max-width:820px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:1.6rem;margin:0 0 4px;color:#0e4f3c}
+h2{font-size:1.2rem;margin:34px 0 10px;display:flex;align-items:center;gap:10px}
+h2 .n{background:#0e4f3c;color:#fff;width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-size:.95rem;flex:none}
+.card{background:#fffdf8;border:1px solid #e6dfcf;border-radius:14px;padding:14px 18px}
+ol,ul{padding-inline-start:22px;margin:6px 0}
+li{margin:4px 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;unicode-bidi:embed}
+code{background:#efe9db;border-radius:6px;padding:1px 6px;font-size:.88em}
+pre{background:#1d2a24;color:#e8f3ec;border-radius:12px;padding:14px;overflow-x:auto;text-align:left;font-size:.85rem;line-height:1.6}
+.note{background:#fff3d6;border:1px solid #f0dcaa;border-radius:12px;padding:10px 14px;margin:10px 0}
+.ok{background:#e3f1ea;border:1px solid #b8dcc9;border-radius:12px;padding:10px 14px;margin:10px 0}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden}
+th,td{border:1px solid #e6dfcf;padding:8px 10px;text-align:right;font-size:.92rem;vertical-align:top}
+th{background:#f3eee2}
+.muted{color:#6a776f}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>دليل تشغيل لوحة متابعة القراءة</h1>
+  <p class="muted">من الصفر إلى رابط واحد يعمل على جوال الطالب وجهاز المعلّم بمزامنة لحظية — قرابة 15 دقيقة.</p>
+
+  <div class="card">
+    <b>محتويات المشروع</b>
+    <table style="margin-top:8px">
+      <tr><th>الملف</th><th>الغرض</th></tr>
+      <tr><td><code>index.html</code></td><td>اللوحة كاملة (الواجهة + الاتصال بـ Firebase + الوضع التجريبي).</td></tr>
+      <tr><td><code>config.js</code></td><td>الملف الوحيد الذي تعدّله: اسم الجهة، والتقويم، وإعدادات Firebase.</td></tr>
+      <tr><td><code>firestore.rules</code></td><td>قواعد الأمان والصلاحيات، تُلصق في Firebase.</td></tr>
+      <tr><td><code>guide.html</code></td><td>هذا الدليل.</td></tr>
+    </table>
+    <p style="margin:10px 0 0">بدون إعدادات Firebase تعمل اللوحة في <b>وضع تجريبي</b> داخل المتصفح نفسه، فيمكنك تجربتها فورًا بفتح <code>index.html</code> في تبويبين.</p>
+  </div>
+
+  <h2><span class="n">1</span>إنشاء مشروع Firebase</h2>
+  <ol>
+    <li>ادخل <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> بحساب Google واضغط <b>Create a project</b> (أو Add project).</li>
+    <li>اكتب اسمًا مثل <code>halaqa-dashboard</code>، ويمكنك إيقاف Google Analytics، ثم أنشئ المشروع.</li>
+  </ol>
+  <p class="muted">الخطة المجانية (Spark) تكفي لحلقة أو عدة حلقات بسهولة.</p>
+
+  <h2><span class="n">2</span>تفعيل تسجيل الدخول</h2>
+  <ol>
+    <li>من القائمة: <b>Build ← Authentication ← Get started</b>.</li>
+    <li>في تبويب <b>Sign-in method</b> اختر <b>Email/Password</b> وفعّل الخيار الأول (Enable) ثم Save.</li>
+  </ol>
+  <div class="note">الطلاب لا يحتاجون بريدًا حقيقيًا: يدخلون باسم مستخدم مثل <code>abdullah</code>، واللوحة تحوّله داخليًا إلى <code>abdullah@halaqa.local</code>.</div>
+
+  <h2><span class="n">3</span>إنشاء قاعدة البيانات Firestore</h2>
+  <ol>
+    <li><b>Build ← Firestore Database ← Create database</b>.</li>
+    <li>اختر الموقع الأقرب (مثل <code>me-central2 (Dammam)</code> إن ظهر، أو <code>eur3</code>)، ثم ابدأ بـ <b>production mode</b>.</li>
+    <li>افتح تبويب <b>Rules</b>، واحذف المحتوى الموجود، والصق محتوى ملف <code>firestore.rules</code> كاملًا، ثم اضغط <b>Publish</b>.</li>
+  </ol>
+  <div class="note">نشر القواعد خطوة إلزامية؛ بدونها تظهر رسالة «لا تملك صلاحية لهذا الإجراء».</div>
+
+  <h2><span class="n">4</span>ربط اللوحة بالمشروع</h2>
+  <ol>
+    <li>من ⚙️ <b>Project settings</b> ← <b>General</b> ← أسفل الصفحة <b>Your apps</b> اضغط أيقونة الويب <code>&lt;/&gt;</code>.</li>
+    <li>سمِّ التطبيق (مثل <code>dashboard</code>) ولا تفعّل Firebase Hosting الآن، ثم Register app.</li>
+    <li>ستظهر لك قيم <code>firebaseConfig</code>؛ انسخها إلى ملف <code>config.js</code> داخل <code>firebase: { … }</code>:</li>
+  </ol>
+<pre>firebase: {
+  apiKey: "AIzaSy...",
+  authDomain: "halaqa-dashboard.firebaseapp.com",
+  projectId: "halaqa-dashboard",
+  storageBucket: "halaqa-dashboard.appspot.com",
+  messagingSenderId: "1234567890",
+  appId: "1:1234567890:web:abc123"
+}</pre>
+  <p>وعدّل في الملف نفسه <code>schoolName</code> و<code>title</code> كما تريد أن يظهر أعلى اللوحة.</p>
+  <p class="muted">هذه القيم ليست سرية؛ الحماية الفعلية تأتي من قواعد الأمان في الخطوة 3.</p>
+
+  <h2><span class="n">5</span>نشر الرابط على Netlify</h2>
+  <ol>
+    <li>افتح <a href="https://app.netlify.com/drop" target="_blank">app.netlify.com/drop</a> (سجّل الدخول إن طُلب منك).</li>
+    <li>اسحب <b>مجلد المشروع كاملًا</b> (الذي يحتوي <code>index.html</code> و<code>config.js</code>) وأفلته في الصفحة.</li>
+    <li>خلال ثوانٍ يظهر رابط مثل <code>https://xxxx.netlify.app</code>. من <b>Site configuration ← Change site name</b> يمكنك تغييره إلى اسم أوضح.</li>
+  </ol>
+  <p>لتحديث اللوحة لاحقًا: من صفحة الموقع في Netlify ← <b>Deploys</b> ← اسحب المجلد المعدّل مرة أخرى في خانة الرفع.</p>
+  <p class="muted">بديل: Firebase Hosting عبر <code>firebase init hosting</code> ثم <code>firebase deploy</code> إن كنت تفضّل سطر الأوامر.</p>
+
+  <h2><span class="n">6</span>إنشاء حساب المالك</h2>
+  <ol>
+    <li>افتح الرابط مباشرة بعد النشر؛ سيظهر صندوق <b>«الإعداد الأول»</b>.</li>
+    <li>اضغط <b>إنشاء حساب المعلّم الأول</b> وأدخل اسمك واسم مستخدم (بالإنجليزية) وكلمة مرور (6 أحرف فأكثر).</li>
+    <li>ستدخل مباشرة كمالك للوحة. يختفي صندوق الإعداد نهائيًا، ولا يمكن لأحد إنشاء مالك أو معلّم آخر بعدك.</li>
+  </ol>
+  <div class="note">أنشئ حساب المالك فور النشر وقبل مشاركة الرابط مع أي أحد.</div>
+
+  <h2><span class="n">7</span>انضمام الطلاب</h2>
+  <ol>
+    <li>شارك الرابط مع الطلاب. في صفحة الدخول يضغط الطالب <b>«أنشئ حسابك واطلب الانضمام»</b> ويختار اسمه واسم مستخدم وكلمة مرور خاصة به.</li>
+    <li>يصلك تنبيه، ويظهر الطلب في تبويب <b>طلبات الانضمام</b>. اضغط <b>قبول الانضمام</b> أو <b>رفض</b>.</li>
+    <li>عند القبول تُفتح اللوحة للطالب فورًا ويظهر اسمه في الجدول. الطالب المرفوض أو المنتظر لا يرى أي بيانات.</li>
+    <li>من تبويب <b>الحسابات</b> يمكنك أيضًا إضافة طالب أو <b>مشرف</b> (اطّلاع فقط) بنفسك، أو حذف أي حساب.</li>
+  </ol>
+  <p class="muted">نسيان كلمة المرور: احذف الحساب من تبويب «الحسابات»، ثم احذفه من Firebase ← Authentication ← Users، وأنشئه من جديد بالاسم نفسه.</p>
+
+  <h2><span class="n">8</span>اختبار النجاح</h2>
+  <div class="ok">
+    <ol style="margin:0">
+      <li>افتح الرابط على جوال الطالب وادخل بحسابه، وافتحه على جهاز المعلّم واضغط «دخول المعلّم».</li>
+      <li>من الجوال: <b>طلب تحديث قراءتي</b> ← اختر السورة واكتب الآية ← إرسال. تظهر حالة «بانتظار موافقة المعلّم».</li>
+      <li>على جهاز المعلّم يظهر الطلب فورًا في «طلبات التحديث» مع تنبيه صوتي، وتزيد بطاقة «بانتظار الموافقة».</li>
+      <li>اضغط <b>موافقة</b>: يتغيّر موضع الطالب في الجدول على الجهازين دون إعادة تحميل، ويظهر للطالب «تمت الموافقة».</li>
+      <li>جرّب <b>رفض</b> مع ملاحظة: تظهر الملاحظة للطالب ويبقى موضعه المعتمد السابق.</li>
+    </ol>
+  </div>
+
+  <h2><span class="n">؟</span>ملخص الصلاحيات (مطبّقة في الخادم)</h2>
+  <table>
+    <tr><th>الإجراء</th><th>طالب</th><th>مشرف</th><th>معلّم</th></tr>
+    <tr><td>عرض الجدول والبطاقات</td><td>✓</td><td>✓</td><td>✓</td></tr>
+    <tr><td>إرسال طلب تحديث</td><td>باسمه فقط، طلب واحد قائم</td><td>—</td><td>—</td></tr>
+    <tr><td>إلغاء طلبه القائم</td><td>✓</td><td>—</td><td>—</td></tr>
+    <tr><td>الموافقة والرفض</td><td>—</td><td>—</td><td>✓</td></tr>
+    <tr><td>تعديل الموضع المعتمد</td><td>—</td><td>—</td><td>✓ (عبر الموافقة)</td></tr>
+    <tr><td>إنشاء حساب وطلب الانضمام</td><td>✓ (لنفسه)</td><td>—</td><td>—</td></tr>
+    <tr><td>قبول أو رفض الانضمام</td><td>—</td><td>—</td><td>✓</td></tr>
+    <tr><td>إدارة الحسابات</td><td>—</td><td>—</td><td>✓</td></tr>
+  </table>
+  <p class="muted">الزائر بدون حساب لا يرى أي بيانات.</p>
+
+  <h2><span class="n">!</span>حل المشكلات</h2>
+  <table>
+    <tr><th>الرسالة</th><th>الحل</th></tr>
+    <tr><td>لا تملك صلاحية لهذا الإجراء</td><td>تأكد من نشر <code>firestore.rules</code> (الخطوة 3).</td></tr>
+    <tr><td>فعّل الدخول بالبريد وكلمة المرور</td><td>الخطوة 2: تفعيل Email/Password.</td></tr>
+    <tr><td>تعذّر تحميل Firebase</td><td>راجع القيم في <code>config.js</code> والاتصال بالإنترنت.</td></tr>
+    <tr><td>الحساب غير مفعّل</td><td>الحساب موجود في Authentication لكن لم يُضف من بوابة المعلّم؛ أضفه من تبويب «الحسابات» باسم مستخدم آخر، أو احذفه من Authentication.</td></tr>
+    <tr><td>ما زال يظهر «وضع تجريبي»</td><td>ملف <code>config.js</code> المنشور لا يحتوي <code>apiKey</code> و<code>projectId</code>.</td></tr>
+  </table>
+</div>
+</body>
+</html>
