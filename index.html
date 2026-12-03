@@ -222,7 +222,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px 0 30px}
   .tbl-wrap{border:0;overflow:visible}
   #studentsTbl thead{display:none}
   #studentsTbl,#studentsTbl tbody{display:block;background:transparent}
-  #studentsTbl tr{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"n name name" "n surah ayah" "n date date";gap:2px 10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  #studentsTbl tr{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"n name name" "n surah ayah" "n date act";gap:2px 10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
   #studentsTbl td{border:0;padding:0}
   #studentsTbl td.num{grid-area:n;align-self:center}
   #studentsTbl td.c-name{grid-area:name}
@@ -230,6 +230,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px 0 30px}
   #studentsTbl td.c-ayah{grid-area:ayah;align-self:center}
   #studentsTbl td.c-ayah:not(:empty)::before{content:"الآية ";color:var(--muted);font-size:.78rem}
   #studentsTbl td.c-date{grid-area:date;font-size:.82rem}
+  #studentsTbl td.c-act{grid-area:act;align-self:center}
   #studentsTbl td.c-date small{display:none}
   #studentsTbl tr.empty-row{display:block}
   #studentsTbl tr.flash td,#studentsTbl tr.me td{animation:none;background:transparent}
@@ -359,7 +360,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px 0 30px}
       </div>
       <div class="tbl-wrap">
         <table id="studentsTbl">
-          <thead><tr><th>#</th><th>الطالب</th><th>آخر سورة معتمدة</th><th>الآية</th><th>تاريخ آخر اعتماد</th></tr></thead>
+          <thead><tr><th>#</th><th>الطالب</th><th>آخر سورة معتمدة</th><th>الآية</th><th>تاريخ آخر اعتماد</th><th id="thAct" class="hidden"></th></tr></thead>
           <tbody id="tbody"></tbody>
         </table>
       </div>
@@ -555,6 +556,13 @@ async function makeFirebaseBackend(cfg) {
       b.update(F.doc(db, "students", req.studentId), upd);
       await b.commit();
     },
+    async resetProgress(sid) {
+      const reqs = await F.getDocs(F.query(F.collection(db, "requests"), F.where("studentId", "==", sid)));
+      const b = F.writeBatch(db);
+      reqs.docs.slice(0, 450).forEach(d => b.delete(d.ref));
+      b.update(F.doc(db, "students", sid), { approved: null, approvedAt: null, pending: null });
+      await b.commit();
+    },
     async createAccount({ name, username, password, role, initial }) {
       const sa = getSecAuth();
       const cred = await A.createUserWithEmailAndPassword(sa, toEmail(username), password);
@@ -703,6 +711,13 @@ function makeDemoBackend() {
       Object.assign(r, { status, note: note || "", decidedAt: now(), decidedBy: teacher.id, decidedByName: teacher.name });
       const s = db.students[r.studentId];
       if (s) { s.pending = null; if (status === "approved") { s.approved = clone(r.requested); s.approvedAt = now(); } }
+      commit();
+    },
+    async resetProgress(sid) {
+      await delay();
+      const s = db.students[sid]; if (!s) throw err("not-found");
+      Object.assign(s, { approved: null, approvedAt: null, pending: null });
+      for (const id in db.requests) if (db.requests[id].studentId === sid) delete db.requests[id];
       commit();
     },
     async createAccount({ name, username, password, role, initial }) {
@@ -940,7 +955,10 @@ function renderStats() {
 
 function renderTable() {
   const tb = $("#tbody");
-  if (!S.studentsReady) { tb.innerHTML = `<tr class="empty-row"><td colspan="5" class="empty-state">جارٍ تحميل البيانات…</td></tr>`; return; }
+  const staff = !!(S.profile && (S.profile.role === "teacher" || S.profile.role === "supervisor"));
+  $("#thAct").classList.toggle("hidden", !staff);
+  const cols = staff ? 6 : 5;
+  if (!S.studentsReady) { tb.innerHTML = `<tr class="empty-row"><td colspan="${cols}" class="empty-state">جارٍ تحميل البيانات…</td></tr>`; return; }
   const q = $("#q").value.trim();
   const sort = $("#sort").value;
   let rows = S.students.filter(s => !q || s.name.includes(q));
@@ -959,7 +977,7 @@ function renderTable() {
   }
   S.prevApproved = nowMap;
   const changed = new Set(Object.keys(S.flash).filter(id => S.flash[id] > t));
-  if (!rows.length) { tb.innerHTML = `<tr class="empty-row"><td colspan="5" class="empty-state">${S.students.length ? "لا توجد نتائج مطابقة لبحثك." : "لا يوجد طلاب بعد."}</td></tr>`; return; }
+  if (!rows.length) { tb.innerHTML = `<tr class="empty-row"><td colspan="${cols}" class="empty-state">${S.students.length ? "لا توجد نتائج مطابقة لبحثك." : "لا يوجد طلاب بعد."}</td></tr>`; return; }
   const me = S.user && S.user.uid;
   tb.innerHTML = rows.map((s, i) => {
     const a = s.approved;
@@ -970,8 +988,16 @@ function renderTable() {
       <td class="c-surah">${a && a.surahNo ? `<span class="surah">${esc(a.surah)}</span><span class="sno">(${a.surahNo})</span>` : `<span class="none">لم يُعتمد بعد</span>`}</td>
       <td class="c-ayah">${a && a.ayah ? a.ayah : (a && a.surahNo ? `<span class="none">—</span>` : "")}</td>
       <td class="c-date">${a && d ? `<span class="date">${fmtDate.format(d)}<small>${fmtAlt.format(d)} · ${fmtTime.format(d)}</small></span>` : `<span class="none">—</span>`}</td>
+      ${staff ? `<td class="c-act" style="text-align:left">${a || s.pending ? `<button class="linkbtn" data-reset="${esc(s.id)}">حذف التقدم</button>` : ""}</td>` : ""}
     </tr>`;
   }).join("");
+  tb.querySelectorAll("[data-reset]").forEach(b => b.onclick = async () => {
+    const s = S.students.find(x => x.id === b.dataset.reset); if (!s) return;
+    if (!(await confirmBox(`حذف تقدّم «${s.name}»؟ سيُمسح موضعه المعتمد وسجل طلباته، ويبدأ من جديد. لا يمكن التراجع.`))) return;
+    b.disabled = true;
+    try { await backend.resetProgress(s.id); toast(`حُذف تقدّم ${s.name}`, "ok"); }
+    catch (e) { toast(errText(e), "err"); b.disabled = false; }
+  });
 }
 $("#q").addEventListener("input", renderTable);
 $("#sort").addEventListener("change", renderTable);
