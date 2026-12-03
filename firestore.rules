@@ -72,7 +72,14 @@ service cloud.firestore {
     match /students/{sid} {
       allow read: if isMember();
       allow create, delete: if isTeacher();
-      allow update: if isTeacher() || (
+      allow update: if isTeacher()
+        // المشرف يحذف تقدّم الطالب فقط (يفرّغ الموضع المعتمد والطلب القائم) ولا يعدّل غير ذلك
+        || (isStaff()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approved', 'approvedAt', 'pending'])
+          && request.resource.data.approved == null
+          && request.resource.data.approvedAt == null
+          && request.resource.data.pending == null)
+        || (
         isStudent() && request.auth.uid == sid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pending'])
         && (
@@ -121,7 +128,8 @@ service cloud.firestore {
           && request.resource.data.status == 'cancelled'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt']));
 
-      allow delete: if isTeacher();
+      // المالك والمشرف يحذفان سجل طلبات الطالب عند حذف تقدّمه
+      allow delete: if isStaff();
     }
   }
 }
