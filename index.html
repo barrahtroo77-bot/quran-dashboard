@@ -809,8 +809,6 @@ try {
 if (backend.mode === "demo") {
   $("#banners").innerHTML = `<div class="banner demo"><b>وضع تجريبي:</b> البيانات محفوظة في هذا المتصفح فقط وتتزامن لحظيًا بين تبويباته. افتح اللوحة في تبويبين (طالب + معلّم) لتجربة المزامنة. للتشغيل الحقيقي بين الأجهزة أضف إعدادات Firebase في config.js.</div>`;
   $("#demoHint").innerHTML = `حسابات تجريبية (كلمة المرور لجميعها <b dir="ltr">123456</b>): المعلّم <b dir="ltr">teacher</b> — الطلاب <b dir="ltr">abdullah</b>، <b dir="ltr">yousef</b>، <b dir="ltr">omar</b>، <b dir="ltr">saad</b>، <b dir="ltr">ibrahim</b> — المشرف <b dir="ltr">supervisor</b> — طالب ينتظر الموافقة <b dir="ltr">faisal</b>`;
-  $("#footer").innerHTML = `<button class="linkbtn" id="resetDemo">إعادة ضبط البيانات التجريبية</button>`;
-  $("#resetDemo").onclick = async () => { if (await confirmBox("ستُحذف كل التعديلات التجريبية وتعود البيانات الأصلية. متابعة؟")) { backend.reset(); toast("أُعيدت البيانات التجريبية", "ok"); } };
 }
 
 /* ---------- حالة الاتصال ---------- */
