@@ -956,7 +956,7 @@ function renderStats() {
 
 function renderTable() {
   const tb = $("#tbody");
-  const staff = !!(S.profile && (S.profile.role === "teacher" || S.profile.role === "supervisor"));
+  const staff = !!(S.profile && S.profile.role === "teacher");
   $("#thAct").classList.toggle("hidden", !staff);
   const cols = staff ? 6 : 5;
   if (!S.studentsReady) { tb.innerHTML = `<tr class="empty-row"><td colspan="${cols}" class="empty-state">جارٍ تحميل البيانات…</td></tr>`; return; }
