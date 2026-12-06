@@ -168,6 +168,10 @@ tbody tr:last-child td{border-bottom:0}
 tbody tr:hover{background:#fcfaf4}
 td.num{color:var(--muted);width:42px;font-variant-numeric:tabular-nums}
 td .sname{font-weight:600}
+.qr{display:inline-block;margin-top:3px;font-size:.76rem;font-weight:600;color:var(--green);background:var(--green-soft);border-radius:99px;padding:1px 10px;white-space:nowrap}
+.qr.none{color:var(--muted);background:#f0ece2;font-weight:500}
+.qr-edit{background:none;border:0;color:var(--gold);cursor:pointer;font-size:.76rem;padding:0 4px;text-decoration:underline}
+td .c-name-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 td .surah{font-family:Amiri,serif;font-size:1.08rem}
 td .sno{font-size:.74rem;color:var(--muted);margin-inline-start:4px}
 td .date small{display:block;color:var(--muted);font-size:.76rem}
@@ -333,6 +337,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px 0 30px}
           <label class="f">نوع الحساب
             <select class="inp" name="role"><option value="student">طالب</option><option value="supervisor">مشرف (اطّلاع)</option></select>
           </label>
+          <label class="f start" id="accQr">القراءة (للطالب)<input class="inp" name="qiraah" maxlength="60" list="qrList" placeholder="مثال: حفص عن عاصم"></label>
           <label class="f start" id="accStart">موضع البداية للطالب (اختياري)
             <span style="display:flex;gap:8px"><select class="inp" name="surah"><option value="">— بدون —</option></select><input class="inp" name="ayah" type="number" inputmode="numeric" min="1" placeholder="الآية" style="max-width:100px"></span>
           </label>
@@ -396,6 +401,26 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px 0 30px}
       <div class="err-msg" id="reqErr"></div>
     </div>
     <div class="dlg-f"><button class="btn primary" type="submit" id="reqSubmit">إرسال الطلب</button></div>
+  </form>
+</dialog>
+
+<datalist id="qrList">
+  <option value="حفص عن عاصم"><option value="شعبة عن عاصم"><option value="عاصم"><option value="حفص من طريق الطيبة">
+  <option value="نافع"><option value="قالون عن نافع"><option value="ورش عن نافع"><option value="ابن كثير"><option value="أبو عمرو البصري">
+  <option value="ابن عامر"><option value="حمزة"><option value="الكسائي"><option value="الكسائي وخلف العاشر"><option value="أبو جعفر">
+  <option value="يعقوب"><option value="خلف العاشر"><option value="القراءات العشر الصغرى"><option value="القراءات العشر الكبرى">
+</datalist>
+
+<!-- تعديل قراءة الطالب -->
+<dialog id="qrDlg">
+  <form method="dialog" id="qrForm">
+    <div class="dlg-h"><h3>قراءة الطالب</h3><button class="dlg-x" type="button" data-close>&times;</button></div>
+    <div class="dlg-b">
+      <p style="margin:0" id="qrWho"></p>
+      <label class="f">القراءة<input class="inp" name="qiraah" maxlength="60" list="qrList" placeholder="اكتب أو اختر من القائمة"></label>
+      <div class="err-msg" id="qrErr"></div>
+    </div>
+    <div class="dlg-f"><button class="btn primary" type="submit" id="qrSubmit">حفظ</button></div>
   </form>
 </dialog>
 
@@ -493,7 +518,7 @@ async function makeFirebaseBackend(cfg) {
 
   const ts = v => (v && v.toDate ? v.toDate() : v || null);
   const raw = d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) });
-  const normStudent = s => ({ id: s.id, name: s.name, approved: s.approved || null, approvedAt: ts(s.approvedAt), pending: s.pending ? { ...s.pending, at: ts(s.pending.at) } : null });
+  const normStudent = s => ({ id: s.id, name: s.name, qiraah: s.qiraah || "", approved: s.approved || null, approvedAt: ts(s.approvedAt), pending: s.pending ? { ...s.pending, at: ts(s.pending.at) } : null });
   const normReq = r => ({ ...r, createdAt: ts(r.createdAt), decidedAt: ts(r.decidedAt) });
   const list = (q, norm, cb, err) => F.onSnapshot(q, s => cb(s.docs.map(d => norm(raw(d)))), err);
   const plainPos = p => p ? { surahNo: p.surahNo, surah: p.surah, ayah: p.ayah ?? null } : null;
@@ -557,6 +582,7 @@ async function makeFirebaseBackend(cfg) {
       b.update(F.doc(db, "students", req.studentId), upd);
       await b.commit();
     },
+    setQiraah: (sid, qiraah) => F.updateDoc(F.doc(db, "students", sid), { qiraah }),
     async resetProgress(sid) {
       const reqs = await F.getDocs(F.query(F.collection(db, "requests"), F.where("studentId", "==", sid)));
       const b = F.writeBatch(db);
@@ -564,14 +590,14 @@ async function makeFirebaseBackend(cfg) {
       b.update(F.doc(db, "students", sid), { approved: null, approvedAt: null, pending: null });
       await b.commit();
     },
-    async createAccount({ name, username, password, role, initial }) {
+    async createAccount({ name, username, password, role, initial, qiraah }) {
       const sa = getSecAuth();
       const cred = await A.createUserWithEmailAndPassword(sa, toEmail(username), password);
       const uid = cred.user.uid;
       await A.signOut(sa);
       const b = F.writeBatch(db);
       b.set(F.doc(db, "users", uid), { name, username, role, createdAt: F.serverTimestamp() });
-      if (role === "student") b.set(F.doc(db, "students", uid), { name, approved: initial || null, approvedAt: initial ? F.serverTimestamp() : null, pending: null });
+      if (role === "student") b.set(F.doc(db, "students", uid), { name, qiraah: qiraah || "", approved: initial || null, approvedAt: initial ? F.serverTimestamp() : null, pending: null });
       await b.commit();
     },
     async deleteAccount(uid) {
@@ -714,6 +740,7 @@ function makeDemoBackend() {
       if (s) { s.pending = null; if (status === "approved") { s.approved = clone(r.requested); s.approvedAt = now(); } }
       commit();
     },
+    async setQiraah(sid, qiraah) { await delay(); if (!db.students[sid]) throw err("not-found"); db.students[sid].qiraah = qiraah; commit(); },
     async resetProgress(sid) {
       await delay();
       const s = db.students[sid]; if (!s) throw err("not-found");
@@ -721,12 +748,12 @@ function makeDemoBackend() {
       for (const id in db.requests) if (db.requests[id].studentId === sid) delete db.requests[id];
       commit();
     },
-    async createAccount({ name, username, password, role, initial }) {
+    async createAccount({ name, username, password, role, initial, qiraah }) {
       await delay();
       if ([...Object.values(db.users), ...Object.values(db.auth)].some(u => u.username === username)) throw err("auth/email-already-in-use");
       const id = "u" + rid();
       db.users[id] = { id, name, username, role, password, createdAt: now() };
-      if (role === "student") db.students[id] = { id, name, approved: initial || null, approvedAt: initial ? now() : null, pending: null };
+      if (role === "student") db.students[id] = { id, name, qiraah: qiraah || "", approved: initial || null, approvedAt: initial ? now() : null, pending: null };
       commit();
     },
     async deleteAccount(uid) {
@@ -962,7 +989,7 @@ function renderTable() {
   if (!S.studentsReady) { tb.innerHTML = `<tr class="empty-row"><td colspan="${cols}" class="empty-state">جارٍ تحميل البيانات…</td></tr>`; return; }
   const q = $("#q").value.trim();
   const sort = $("#sort").value;
-  let rows = S.students.filter(s => !q || s.name.includes(q));
+  let rows = S.students.filter(s => !q || s.name.includes(q) || (s.qiraah || "").includes(q));
   const coll = new Intl.Collator("ar");
   rows.sort((a, b) => {
     if (sort === "recent") return (b.approvedAt || 0) - (a.approvedAt || 0) || coll.compare(a.name, b.name);
@@ -985,13 +1012,15 @@ function renderTable() {
     const d = s.approvedAt;
     return `<tr data-id="${s.id}" class="${changed.has(s.id) ? "flash" : ""} ${s.id === me ? "me" : ""}">
       <td class="num">${i + 1}</td>
-      <td class="c-name"><span class="sname">${esc(s.name)}</span>${s.pending ? `<span class="badge pending pend-dot">طلب قيد المراجعة</span>` : ""}</td>
+      <td class="c-name"><div class="c-name-wrap"><span><span class="sname">${esc(s.name)}</span>${s.pending ? `<span class="badge pending pend-dot">طلب قيد المراجعة</span>` : ""}</span>
+        <span>${s.qiraah ? `<span class="qr">${esc(s.qiraah)}</span>` : (staff ? `<span class="qr none">بدون قراءة</span>` : "")}${staff ? `<button class="qr-edit" data-qr="${esc(s.id)}">تعديل</button>` : ""}</span></div></td>
       <td class="c-surah">${a && a.surahNo ? `<span class="surah">${esc(a.surah)}</span><span class="sno">(${a.surahNo})</span>` : `<span class="none">لم يُعتمد بعد</span>`}</td>
       <td class="c-ayah">${a && a.ayah ? a.ayah : (a && a.surahNo ? `<span class="none">—</span>` : "")}</td>
       <td class="c-date">${a && d ? `<span class="date">${fmtDate.format(d)}<small>${fmtAlt.format(d)} · ${fmtTime.format(d)}</small></span>` : `<span class="none">—</span>`}</td>
       ${staff ? `<td class="c-act" style="text-align:left">${a || s.pending ? `<button class="linkbtn" data-reset="${esc(s.id)}">حذف التقدم</button>` : ""}</td>` : ""}
     </tr>`;
   }).join("");
+  tb.querySelectorAll("[data-qr]").forEach(b => b.onclick = () => openQrDialog(b.dataset.qr));
   tb.querySelectorAll("[data-reset]").forEach(b => b.onclick = async () => {
     const s = S.students.find(x => x.id === b.dataset.reset); if (!s) return;
     if (!(await confirmBox(`حذف تقدّم «${s.name}»؟ سيُمسح موضعه المعتمد وسجل طلباته، ويبدأ من جديد. لا يمكن التراجع.`))) return;
@@ -999,6 +1028,22 @@ function renderTable() {
     try { await backend.resetProgress(s.id); toast(`حُذف تقدّم ${s.name}`, "ok"); }
     catch (e) { toast(errText(e), "err"); b.disabled = false; }
   });
+}
+function openQrDialog(sid) {
+  const s = S.students.find(x => x.id === sid); if (!s) return;
+  const f = $("#qrForm");
+  $("#qrWho").textContent = `الطالب: ${s.name}`;
+  $("#qrErr").textContent = "";
+  f.qiraah.value = s.qiraah || "";
+  f.onsubmit = async ev => {
+    ev.preventDefault();
+    const v = f.qiraah.value.trim().slice(0, 60);
+    const btn = $("#qrSubmit"); btn.disabled = true;
+    try { await backend.setQiraah(sid, v); $("#qrDlg").close(); toast(v ? `قراءة ${s.name}: ${v}` : `أُزيلت قراءة ${s.name}`, "ok"); }
+    catch (e) { $("#qrErr").textContent = errText(e); }
+    finally { btn.disabled = false; }
+  };
+  $("#qrDlg").showModal();
 }
 $("#q").addEventListener("input", renderTable);
 $("#sort").addEventListener("change", renderTable);
@@ -1019,7 +1064,7 @@ function renderStudentPanel() {
   const showDecision = latest && (latest.status === "approved" || latest.status === "rejected");
   el.innerHTML = `
     <div class="panel-head">
-      <h2>قراءتي</h2>
+      <h2>قراءتي${me.qiraah ? ` <span class="qr" style="font-size:.85rem">${esc(me.qiraah)}</span>` : ""}</h2>
       <button class="btn primary" id="btnReq" ${pendPos ? "disabled" : ""}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
         طلب تحديث قراءتي
@@ -1119,7 +1164,7 @@ function renderRequests() {
       card.className = "req" + (S.freshIds.has(r.id) ? " new" : "");
       card.dataset.id = r.id;
       card.innerHTML = `
-        <header><b>${esc(r.studentName)}</b><time data-ts></time></header>
+        <header><span><b>${esc(r.studentName)}</b>${(() => { const st = S.students.find(x => x.id === r.studentId); return st && st.qiraah ? `<br><span class="qr">${esc(st.qiraah)}</span>` : ""; })()}</span><time data-ts></time></header>
         <div class="move">
           <div><span class="lbl">الموضع الحالي</span><span class="val">${esc(posText(r.current))}</span></div>
           ${arrow}
@@ -1185,11 +1230,12 @@ function renderAccounts() {
   });
 }
 const accForm = $("#accForm");
-accForm.role.onchange = () => $("#accStart").classList.toggle("hidden", accForm.role.value !== "student");
+accForm.role.onchange = () => { const st = accForm.role.value !== "student"; $("#accStart").classList.toggle("hidden", st); $("#accQr").classList.toggle("hidden", st); };
 accForm.onsubmit = async ev => {
   ev.preventDefault();
   const f = accForm, errEl = $("#accErr"); errEl.textContent = "";
   const name = f.name.value.trim(), username = f.username.value.trim().toLowerCase(), password = f.password.value, role = f.role.value;
+  const qiraah = role === "student" ? f.qiraah.value.trim().slice(0, 60) : "";
   if (!USER_RE.test(username)) { errEl.textContent = "اسم المستخدم: حروف إنجليزية وأرقام فقط (3 أحرف على الأقل)."; return; }
   if (password.length < 6) { errEl.textContent = "كلمة المرور 6 أحرف على الأقل."; return; }
   let initial = null;
@@ -1200,9 +1246,9 @@ accForm.onsubmit = async ev => {
   }
   const btn = f.querySelector("[type=submit]"); btn.disabled = true;
   try {
-    await backend.createAccount({ name, username, password, role, initial });
+    await backend.createAccount({ name, username, password, role, initial, qiraah });
     toast(`أُضيف ${ROLE_AR[role]}: ${name} — اسم المستخدم ${username}`, "ok");
-    f.reset(); $("#accStart").classList.remove("hidden");
+    f.reset(); $("#accStart").classList.remove("hidden"); $("#accQr").classList.remove("hidden");
   } catch (e) { errEl.textContent = errText(e); }
   finally { btn.disabled = false; }
 };
